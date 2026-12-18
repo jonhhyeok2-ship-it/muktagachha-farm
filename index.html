@@ -3,100 +3,165 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>묵따가차 농장 주문서</title>
+  <title>묵따가차 농장 · Muktagachha Farm Order</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- Firebase Compat SDK (실시간 데이터베이스 연동) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
-    body { font-family: 'Noto Sans KR', sans-serif; background-color: #f6f8f5; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg-warm: #f7f8f4;
+      --brand-dark: #064e3b;
+      --brand-main: #047857;
+    }
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: var(--bg-warm);
+      -webkit-tap-highlight-color: transparent;
+      letter-spacing: -0.015em;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .farm-card {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .farm-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -8px rgba(6, 78, 59, 0.12);
+    }
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    @keyframes cartPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.28) rotate(-8deg); }
+      70% { transform: scale(0.92) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .animate-cart-pop { animation: cartPop 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(24px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal { animation: modalSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    @keyframes toastDrop {
+      from { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .animate-toast { animation: toastDrop 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    .fly-orb {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 8px 20px rgba(4, 120, 87, 0.38);
+      border: 2px solid #ffffff;
+      will-change: transform, opacity;
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
     }
   </style>
 </head>
-<body class="text-stone-800 pb-28">
+<body class="text-stone-800 pb-32 selection:bg-emerald-100 selection:text-emerald-900">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-emerald-800 text-white shadow-md no-print">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <span class="text-2xl">🌿</span>
-        <div>
-          <h1 class="text-lg font-extrabold leading-tight tracking-tight">묵따가차 농장</h1>
-          <p class="text-[11px] text-emerald-100">Muktagachha Farm · 신선 직거래 주문</p>
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-lg shadow-emerald-950/10 no-print">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-xl shadow-inner shrink-0">
+          🌿
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight tracking-tight truncate">묵따가차 농장 <span class="font-semibold text-emerald-200 text-xs sm:text-sm">Muktagachha Farm</span></h1>
+          <p class="text-[11px] text-emerald-200/90 font-medium truncate">신선 직거래 주문 · Fresh Farm Direct Order</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="headerStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-600 text-white">접수중</span>
-        <button onclick="openAdminGate()" class="text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg font-medium transition">
-          판매자 관리
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="headerStatusBadge" class="text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/90 text-white shadow-sm">● 접수중 · Open</span>
+        <button onclick="openAdminGate()" class="text-[11px] sm:text-xs bg-white/12 hover:bg-white/22 border border-white/15 px-2.5 sm:px-3 py-1.5 rounded-xl font-semibold transition active:scale-95">
+          관리자 · Admin
         </button>
       </div>
     </div>
   </header>
 
   <!-- Loading Overlay -->
-  <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-white/85 flex flex-col items-center justify-center">
-    <div class="w-10 h-10 border-4 border-emerald-200 border-t-emerald-700 rounded-full animate-spin mb-3"></div>
-    <p class="text-sm font-bold text-emerald-900">묵따가차 농장 불러오는 중...</p>
+  <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-white/85 backdrop-blur-sm flex flex-col items-center justify-center">
+    <div class="w-11 h-11 border-4 border-emerald-100 border-t-emerald-700 rounded-full animate-spin mb-3"></div>
+    <p class="text-sm font-bold text-emerald-950">묵따가차 농장 불러오는 중... · Loading...</p>
   </div>
 
   <!-- ==================== CUSTOMER VIEW ==================== -->
-  <main id="customerView" class="max-w-4xl mx-auto px-3 pt-3">
+  <main id="customerView" class="max-w-4xl mx-auto px-3.5 pt-4">
     <!-- Notice Banner -->
-    <div id="noticeBanner" class="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-3 flex items-start gap-2.5 text-sm text-amber-900">
-      <span class="text-base mt-0.5">📢</span>
-      <div class="flex-1">
-        <p id="noticeText" class="font-medium leading-snug"></p>
-        <p class="text-xs text-amber-700 mt-1">💳 결제는 물건 수령 시 현장에서 진행됩니다.</p>
+    <div id="noticeBanner" class="bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200/80 rounded-2xl p-3.5 mb-3 flex items-start gap-3 text-sm text-amber-950 shadow-xs">
+      <span class="w-7 h-7 rounded-xl bg-amber-100 flex items-center justify-center text-sm shrink-0">📢</span>
+      <div class="flex-1 min-w-0">
+        <p id="noticeText" class="font-semibold leading-snug text-[13px]"></p>
+        <p class="text-[11px] text-amber-700/90 mt-1 font-medium">💳 결제는 물건 수령 시 현장에서 진행됩니다. · Cash on Delivery (COD)</p>
       </div>
     </div>
 
     <!-- User Greeting Bar -->
-    <div id="userStatusBar" class="bg-white border border-stone-200 rounded-xl p-3 mb-3 flex items-center justify-between gap-2 shadow-sm">
+    <div id="userStatusBar" class="bg-white border border-stone-200/80 rounded-2xl p-3.5 mb-3.5 flex items-center justify-between gap-2 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
       <div id="userGreeting" class="text-sm min-w-0 flex-1"></div>
-      <button id="userActionBtn" onclick="switchCustomerTab('profile')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition shrink-0">
-        로그인/등록
+      <button id="userActionBtn" onclick="switchCustomerTab('profile')" class="text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/60 px-3 py-2 rounded-xl transition active:scale-95 shrink-0">
+        로그인 · Login
       </button>
     </div>
 
     <!-- Customer Navigation Tabs -->
-    <div class="grid grid-cols-3 gap-1.5 bg-stone-200/70 p-1 rounded-xl mb-3">
-      <button onclick="switchCustomerTab('shop')" id="ctab-shop" class="ctab py-2 text-sm font-bold rounded-lg bg-white text-emerald-800 shadow-sm transition">
-        🛒 주문하기
+    <div class="grid grid-cols-3 gap-1.5 bg-stone-200/60 p-1.5 rounded-2xl mb-4">
+      <button onclick="switchCustomerTab('shop')" id="ctab-shop" class="ctab py-2 text-xs sm:text-sm font-bold rounded-xl bg-white text-emerald-900 shadow-sm transition">
+        🛒 주문하기<span class="block text-[10px] font-semibold opacity-75">Order</span>
       </button>
-      <button onclick="switchCustomerTab('myorders')" id="ctab-myorders" class="ctab py-2 text-sm font-semibold rounded-lg text-stone-600 transition">
-        📋 내 주문 내역
+      <button onclick="switchCustomerTab('myorders')" id="ctab-myorders" class="ctab py-2 text-xs sm:text-sm font-semibold rounded-xl text-stone-600 transition">
+        📋 내 주문<span class="block text-[10px] font-medium opacity-75">My Orders</span>
       </button>
-      <button onclick="switchCustomerTab('profile')" id="ctab-profile" class="ctab py-2 text-sm font-semibold rounded-lg text-stone-600 transition">
-        👤 내 정보
+      <button onclick="switchCustomerTab('profile')" id="ctab-profile" class="ctab py-2 text-xs sm:text-sm font-semibold rounded-xl text-stone-600 transition">
+        👤 내 정보<span class="block text-[10px] font-medium opacity-75">Profile</span>
       </button>
     </div>
 
     <!-- TAB 1: SHOP (GRID LAYOUT) -->
     <section id="csec-shop">
-      <div id="closedAlert" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-4 mb-3 text-center">
-        <p class="font-bold text-base">🚫 현재 주문이 마감되었습니다.</p>
-        <p class="text-xs mt-1 text-rose-600">다음 주문 오픈 시 카카오톡 방에 공지해 드리겠습니다.</p>
+      <div id="closedAlert" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 mb-3.5 text-center">
+        <p class="font-bold text-base">🚫 현재 주문이 마감되었습니다. · Orders Closed</p>
+        <p class="text-xs mt-1 text-rose-600">다음 주문 오픈 시 공지해 드리겠습니다. · We will notify you when the next order opens.</p>
       </div>
 
-      <div class="relative mb-2.5">
-        <input id="shopSearch" type="text" oninput="renderShop()" placeholder="품목 검색 (예: 배추, 계란, 소불고기, 김치...)"
-          class="w-full bg-white border border-stone-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm" />
-        <span class="absolute left-3.5 top-2.5 text-stone-400">🔍</span>
+      <!-- Search -->
+      <div class="relative mb-3">
+        <input id="shopSearch" type="text" oninput="renderShop()" placeholder="품목 검색 / Search items (예: 배추, cabbage, egg, kimchi...)"
+          class="w-full bg-white border border-stone-200/90 rounded-2xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition" />
+        <span class="absolute left-4 top-3 text-stone-400">🔍</span>
       </div>
 
-      <div id="categoryBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
+      <!-- Category Pills -->
+      <div id="categoryBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-2.5 mb-2"></div>
 
-      <!-- Product Grid (2 cols mobile, 3 cols desktop) -->
-      <div id="productList" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      <!-- Product Grid -->
+      <div id="productList" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
     </section>
 
     <!-- TAB 2: MY ORDERS (Private) -->
@@ -106,148 +171,155 @@
 
     <!-- TAB 3: PROFILE / LOGIN -->
     <section id="csec-profile" class="hidden">
-      <div id="profileLoggedOut" class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
-        <div class="flex gap-2 mb-4 border-b border-stone-100 pb-3">
-          <button onclick="toggleAuthMode('register')" id="authTabReg" class="flex-1 py-2 text-sm font-bold rounded-lg bg-emerald-700 text-white">처음 주문 (간편 등록)</button>
-          <button onclick="toggleAuthMode('login')" id="authTabLogin" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-stone-100 text-stone-600">기존 회원 로그인</button>
+      <div id="profileLoggedOut" class="bg-white rounded-3xl border border-stone-200/80 p-5 shadow-sm">
+        <div class="flex gap-2 mb-4 bg-stone-100 p-1 rounded-xl">
+          <button onclick="toggleAuthMode('register')" id="authTabReg" class="flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-emerald-800 text-white shadow-xs transition">간편 등록 · Register</button>
+          <button onclick="toggleAuthMode('login')" id="authTabLogin" class="flex-1 py-2.5 text-xs sm:text-sm font-semibold rounded-lg text-stone-600 transition">기존 회원 · Login</button>
         </div>
 
-        <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-3">
-          <p class="text-xs text-stone-500 bg-emerald-50 p-2.5 rounded-lg">
-            💡 딱 한 번만 등록해 두시면 다음부터는 자동 로그인되어 지역·주소와 연락처를 다시 적지 않으셔도 됩니다.
+        <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-3.5">
+          <p class="text-xs text-emerald-900 bg-emerald-50/80 border border-emerald-100 p-3 rounded-xl leading-relaxed">
+            💡 딱 한 번만 등록하면 다음부터 자동 로그인되어 주소를 다시 적지 않으셔도 됩니다.<br/>
+            <span class="text-emerald-700">Register once for auto-login — no need to re-enter your address next time.</span>
           </p>
           <div>
-            <label class="block text-xs font-bold text-stone-600 mb-1">이름 (또는 카톡 닉네임) *</label>
-            <input id="regName" required type="text" placeholder="예: 홍길동" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <label class="block text-xs font-bold text-stone-600 mb-1">이름 / Name (or KakaoTalk Nickname) *</label>
+            <input id="regName" required type="text" placeholder="예: 홍길동 / John Doe" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-stone-600 mb-1">전화번호 (아이디로 사용) *</label>
-            <input id="regPhone" required type="tel" placeholder="예: 017-1234-5678" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <label class="block text-xs font-bold text-stone-600 mb-1">전화번호 (아이디) / Phone Number (ID) *</label>
+            <input id="regPhone" required type="tel" placeholder="예: 017-1234-5678" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-stone-600 mb-1">배달 지역 선택 *</label>
-            <select id="regZone" required onchange="showZoneHint('regZone', 'regZoneHint')" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none"></select>
+            <label class="block text-xs font-bold text-stone-600 mb-1">배달 지역 선택 / Delivery Area *</label>
+            <select id="regZone" required onchange="showZoneHint('regZone', 'regZoneHint')" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 outline-none"></select>
             <p id="regZoneHint" class="text-[11px] text-emerald-700 font-semibold mt-1"></p>
           </div>
           <div>
-            <label class="block text-xs font-bold text-stone-600 mb-1">상세 주소 (블록/로드/하우스 등) *</label>
-            <input id="regAddress" required type="text" placeholder="예: Block C, Road 4, House 12" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <label class="block text-xs font-bold text-stone-600 mb-1">상세 주소 / Detailed Address (Block/Road/House) *</label>
+            <input id="regAddress" required type="text" placeholder="예: Block C, Road 4, House 12, Apt 3B" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-stone-600 mb-1">비밀번호 (숫자 4자리 · 내 주문 조회용) *</label>
-            <input id="regPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="숫자 4자리 (예: 1234)" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <label class="block text-xs font-bold text-stone-600 mb-1">비밀번호 (숫자 4자리) / 4-Digit PIN (for viewing orders) *</label>
+            <input id="regPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="숫자 4자리 / 4 digits (e.g. 1234)" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 outline-none" />
           </div>
-          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow transition">
-            등록하고 주문 시작하기
+          <button type="submit" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-3.5 rounded-xl shadow-md shadow-emerald-900/15 transition active:scale-[0.99]">
+            등록하고 주문 시작 · Register & Start
           </button>
         </form>
 
-        <form id="loginForm" onsubmit="handleLogin(event)" class="hidden space-y-3">
+        <form id="loginForm" onsubmit="handleLogin(event)" class="hidden space-y-3.5">
           <div>
-            <label class="block text-xs font-bold text-stone-600 mb-1">등록한 전화번호</label>
-            <input id="loginPhone" required type="tel" placeholder="예: 017-1234-5678" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <label class="block text-xs font-bold text-stone-600 mb-1">등록한 전화번호 / Registered Phone Number</label>
+            <input id="loginPhone" required type="tel" placeholder="예: 017-1234-5678" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-stone-600 mb-1">비밀번호 (숫자 4자리)</label>
-            <input id="loginPin" required type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <label class="block text-xs font-bold text-stone-600 mb-1">비밀번호 (숫자 4자리) / 4-Digit PIN</label>
+            <input id="loginPin" required type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리 / 4 digits" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 outline-none" />
           </div>
-          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow transition">
-            로그인 (자동 로그인 유지)
+          <button type="submit" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-3.5 rounded-xl shadow-md shadow-emerald-900/15 transition active:scale-[0.99]">
+            로그인 (자동 유지) · Login
           </button>
         </form>
       </div>
 
-      <div id="profileLoggedIn" class="hidden bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-4">
-        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+      <div id="profileLoggedIn" class="hidden bg-white rounded-3xl border border-stone-200/80 p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3.5">
           <div>
-            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">자동 로그인 적용중</span>
-            <h2 id="profDisplayName" class="text-lg font-extrabold mt-1"></h2>
+            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2.5 py-0.5 rounded-full">자동 로그인 · Auto-Login Active</span>
+            <h2 id="profDisplayName" class="text-lg font-extrabold mt-1.5"></h2>
             <p id="profDisplayPhone" class="text-xs text-stone-500"></p>
           </div>
-          <button onclick="handleLogout()" class="text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg font-semibold">로그아웃</button>
+          <button onclick="handleLogout()" class="text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 px-3.5 py-2 rounded-xl font-bold transition">로그아웃 · Logout</button>
         </div>
         <form onsubmit="handleUpdateProfile(event)" class="space-y-3">
           <div>
-            <label class="block text-xs font-bold text-stone-600 mb-1">이름 수정</label>
+            <label class="block text-xs font-bold text-stone-600 mb-1">이름 수정 / Edit Name</label>
             <input id="editName" required type="text" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-stone-600 mb-1">기본 배달 지역</label>
+            <label class="block text-xs font-bold text-stone-600 mb-1">기본 배달 지역 / Default Delivery Area</label>
             <select id="editZone" required onchange="showZoneHint('editZone', 'editZoneHint')" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm bg-white"></select>
             <p id="editZoneHint" class="text-[11px] text-emerald-700 font-semibold mt-1"></p>
           </div>
           <div>
-            <label class="block text-xs font-bold text-stone-600 mb-1">기본 상세 주소 수정</label>
+            <label class="block text-xs font-bold text-stone-600 mb-1">기본 상세 주소 수정 / Edit Detailed Address</label>
             <input id="editAddress" required type="text" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm" />
           </div>
-          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl transition">
-            정보 저장하기
+          <button type="submit" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-3 rounded-xl transition">
+            정보 저장 · Save Changes
           </button>
         </form>
       </div>
     </section>
   </main>
 
-  <!-- Floating Cart Bar (Customer) -->
-  <div id="floatingCart" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-stone-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] p-3 no-print">
-    <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
-      <div>
-        <p class="text-xs text-stone-500">선택 품목 <span id="cartCount" class="font-bold text-emerald-700">0</span>개</p>
-        <p class="text-lg font-extrabold text-stone-900">예상 <span id="cartTotal">0</span> ৳</p>
+  <!-- Floating Glass Cart Bar (Customer) -->
+  <div id="floatingCart" class="hidden fixed bottom-3 left-3 right-3 z-30 no-print">
+    <div class="max-w-4xl mx-auto glass-bar border border-emerald-900/10 rounded-2xl shadow-[0_12px_36px_rgba(6,78,59,0.18)] px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="cartIconTarget" class="relative w-11 h-11 rounded-2xl bg-emerald-900 text-white flex items-center justify-center text-xl shadow-md">
+          🛒
+          <span id="cartCount" class="absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-amber-400 text-stone-950 text-[11px] font-extrabold flex items-center justify-center shadow">0</span>
+        </div>
+        <div>
+          <p class="text-[11px] text-stone-500 font-medium">예상 합계 · Est. Total</p>
+          <p class="text-lg font-extrabold text-emerald-950 leading-tight"><span id="cartTotal">0</span> <span class="text-sm font-bold">৳</span></p>
+        </div>
       </div>
       <div class="flex gap-2">
-        <button onclick="clearCart()" class="px-3 py-2.5 rounded-xl bg-stone-100 text-stone-600 text-xs font-bold">비우기</button>
-        <button onclick="openCheckoutModal()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow">
-          주문서 확인 →
+        <button onclick="clearCart()" class="px-3 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-bold transition active:scale-95">비우기<span class="hidden sm:inline"> · Clear</span></button>
+        <button onclick="openCheckoutModal()" class="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-900/20 transition active:scale-95">
+          주문하기 · Checkout →
         </button>
       </div>
     </div>
   </div>
 
   <!-- ==================== ADMIN VIEW ==================== -->
-  <main id="adminView" class="hidden max-w-5xl mx-auto px-3 pt-3 pb-16">
+  <main id="adminView" class="hidden max-w-5xl mx-auto px-3.5 pt-4 pb-16">
     <!-- Connection Status Banner -->
-    <div id="dbStatusBanner" class="rounded-xl px-3.5 py-2.5 mb-3 text-xs font-semibold flex items-center justify-between no-print"></div>
+    <div id="dbStatusBanner" class="rounded-2xl px-4 py-2.5 mb-3 text-xs font-semibold flex items-center justify-between no-print"></div>
 
     <!-- Admin Top Bar -->
-    <div class="bg-stone-900 text-white rounded-2xl p-4 mb-3 flex flex-wrap items-center justify-between gap-3 no-print">
+    <div class="bg-gradient-to-r from-stone-900 to-stone-800 text-white rounded-2xl p-4 mb-3 flex flex-wrap items-center justify-between gap-3 shadow-md no-print">
       <div>
-        <p class="text-xs text-emerald-300 font-semibold">묵따가차 농장 관리자</p>
-        <h2 class="text-lg font-extrabold">판매자 관리 대시보드</h2>
+        <p class="text-[11px] text-emerald-300 font-semibold">묵따가차 농장 관리자 · Muktagachha Farm Admin</p>
+        <h2 class="text-lg font-extrabold">판매자 관리 대시보드 · Seller Dashboard</h2>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <button id="toggleOrderOpenBtn" onclick="toggleOrderOpen()" class="px-3.5 py-2 rounded-xl text-xs font-bold transition"></button>
-        <button onclick="exitAdmin()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">주문자 화면으로</button>
+        <button id="toggleOrderOpenBtn" onclick="toggleOrderOpen()" class="px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95"></button>
+        <button onclick="exitAdmin()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">주문자 화면 · Shop View</button>
       </div>
     </div>
 
     <!-- Admin Notice Quick Edit -->
-    <div class="bg-white border border-stone-200 rounded-xl p-3 mb-3 flex gap-2 items-center no-print">
-      <span class="text-xs font-bold text-stone-500 shrink-0">📢 공지</span>
-      <input id="adminNoticeInput" type="text" class="flex-1 border border-stone-200 rounded-lg px-3 py-1.5 text-sm" />
-      <button onclick="saveNotice()" class="bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shrink-0">저장</button>
+    <div class="bg-white border border-stone-200/80 rounded-2xl p-3 mb-3 flex gap-2 items-center shadow-xs no-print">
+      <span class="text-xs font-bold text-stone-500 shrink-0">📢 공지/Notice</span>
+      <input id="adminNoticeInput" type="text" class="flex-1 border border-stone-200 rounded-xl px-3 py-2 text-sm" />
+      <button onclick="saveNotice()" class="bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0">저장 · Save</button>
     </div>
 
     <!-- Admin Tabs -->
-    <div class="grid grid-cols-4 gap-1 bg-stone-200/80 p-1 rounded-xl mb-3 no-print">
-      <button onclick="switchAdminTab('summary')" id="atab-summary" class="atab py-2 text-xs sm:text-sm font-bold rounded-lg bg-white text-emerald-800 shadow-sm">📦 품목별 합계</button>
-      <button onclick="switchAdminTab('orders')" id="atab-orders" class="atab py-2 text-xs sm:text-sm font-semibold rounded-lg text-stone-600">🧾 주문자별</button>
-      <button onclick="switchAdminTab('inventory')" id="atab-inventory" class="atab py-2 text-xs sm:text-sm font-semibold rounded-lg text-stone-600">🥬 판매품목</button>
-      <button onclick="switchAdminTab('settings')" id="atab-settings" class="atab py-2 text-xs sm:text-sm font-semibold rounded-lg text-stone-600">⚙️ 배달일/설정</button>
+    <div class="grid grid-cols-4 gap-1 bg-stone-200/70 p-1.5 rounded-2xl mb-3.5 no-print">
+      <button onclick="switchAdminTab('summary')" id="atab-summary" class="atab py-2 text-[11px] sm:text-sm font-bold rounded-xl bg-white text-emerald-900 shadow-sm">📦 품목합계<span class="block text-[9px] opacity-75">Summary</span></button>
+      <button onclick="switchAdminTab('orders')" id="atab-orders" class="atab py-2 text-[11px] sm:text-sm font-semibold rounded-xl text-stone-600">🧾 주문자별<span class="block text-[9px] opacity-75">Orders</span></button>
+      <button onclick="switchAdminTab('inventory')" id="atab-inventory" class="atab py-2 text-[11px] sm:text-sm font-semibold rounded-xl text-stone-600">🥬 판매품목<span class="block text-[9px] opacity-75">Products</span></button>
+      <button onclick="switchAdminTab('settings')" id="atab-settings" class="atab py-2 text-[11px] sm:text-sm font-semibold rounded-xl text-stone-600">⚙️ 배달/설정<span class="block text-[9px] opacity-75">Settings</span></button>
     </div>
 
     <!-- ADMIN TAB 1: ITEM SUMMARY -->
-    <section id="asec-summary" class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+    <section id="asec-summary" class="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h3 class="font-extrabold text-base">📦 품목별 총합계 (수확·포장용)</h3>
+          <h3 class="font-extrabold text-base">📦 품목별 총합계 · Item Summary (Harvest/Pack)</h3>
           <p id="summaryMeta" class="text-xs text-stone-500"></p>
         </div>
         <div class="flex flex-wrap gap-1.5 no-print">
-          <select id="summaryDateFilter" onchange="renderAdminSummary()" class="border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-stone-50"></select>
-          <select id="summaryZoneFilter" onchange="renderAdminSummary()" class="border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-stone-50"></select>
-          <button onclick="copySummaryText()" class="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold px-3 py-1.5 rounded-lg">📋 카톡용 복사</button>
-          <button onclick="window.print()" class="text-xs bg-stone-100 text-stone-700 font-bold px-3 py-1.5 rounded-lg">🖨️ 인쇄</button>
+          <select id="summaryDateFilter" onchange="renderAdminSummary()" class="border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-stone-50"></select>
+          <select id="summaryZoneFilter" onchange="renderAdminSummary()" class="border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-stone-50"></select>
+          <button onclick="copySummaryText()" class="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold px-3 py-1.5 rounded-xl">📋 복사 · Copy</button>
+          <button onclick="window.print()" class="text-xs bg-stone-100 text-stone-700 font-bold px-3 py-1.5 rounded-xl">🖨️ 인쇄 · Print</button>
         </div>
       </div>
       <div id="adminSummaryTable"></div>
@@ -255,16 +327,16 @@
 
     <!-- ADMIN TAB 2: ORDERS BY CUSTOMER -->
     <section id="asec-orders" class="hidden space-y-3">
-      <div class="bg-white rounded-xl border border-stone-200 p-3 flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-3 flex flex-wrap items-center justify-between gap-2 no-print">
         <div class="flex flex-wrap gap-1.5 items-center">
-          <button onclick="setOrderFilter('all')" id="ofilt-all" class="ofilt text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 text-white">전체</button>
-          <button onclick="setOrderFilter('delivery')" id="ofilt-delivery" class="ofilt text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 text-stone-600">배달요청</button>
-          <button onclick="setOrderFilter('pickup')" id="ofilt-pickup" class="ofilt text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 text-stone-600">직접수령</button>
-          <select id="orderDateFilter" onchange="renderAdminOrders()" class="border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-stone-50"></select>
-          <select id="orderZoneFilter" onchange="renderAdminOrders()" class="border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-stone-50"></select>
+          <button onclick="setOrderFilter('all')" id="ofilt-all" class="ofilt text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-800 text-white">전체 · All</button>
+          <button onclick="setOrderFilter('delivery')" id="ofilt-delivery" class="ofilt text-xs font-semibold px-3 py-1.5 rounded-xl bg-stone-100 text-stone-600">배달 · Delivery</button>
+          <button onclick="setOrderFilter('pickup')" id="ofilt-pickup" class="ofilt text-xs font-semibold px-3 py-1.5 rounded-xl bg-stone-100 text-stone-600">수령 · Pickup</button>
+          <select id="orderDateFilter" onchange="renderAdminOrders()" class="border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-stone-50"></select>
+          <select id="orderZoneFilter" onchange="renderAdminOrders()" class="border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-stone-50"></select>
         </div>
-        <button onclick="downloadCSV()" class="text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-2 rounded-lg">
-          ⬇️ 엑셀(CSV) 다운로드
+        <button onclick="downloadCSV()" class="text-xs bg-emerald-800 hover:bg-emerald-900 text-white font-bold px-3.5 py-2 rounded-xl">
+          ⬇️ 엑셀(CSV) · Export CSV
         </button>
       </div>
       <div id="adminOrderList" class="space-y-3"></div>
@@ -273,48 +345,48 @@
     <!-- ADMIN TAB 3: INVENTORY / CATEGORY & PRODUCT REGISTRATION (GRID) -->
     <section id="asec-inventory" class="hidden space-y-3">
       <!-- Category Add / Delete Manager -->
-      <div class="bg-white border border-stone-200 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+      <div class="bg-white border border-stone-200/80 rounded-2xl p-4 space-y-2.5 shadow-sm">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-stone-800">🏷️ 판매 물품 종류(카테고리) 추가 · 삭제</h3>
-          <span class="text-[11px] text-stone-400">× 버튼으로 삭제</span>
+          <h3 class="text-sm font-extrabold text-stone-800">🏷️ 물품 종류(카테고리) 추가 · 삭제 / Categories</h3>
+          <span class="text-[11px] text-stone-400">× 삭제/Delete</span>
         </div>
         <div class="flex gap-2">
-          <input id="newCatInput" type="text" placeholder="새 종류 입력 (예: 떡/베이커리, 과일)" class="flex-1 border border-stone-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
-          <button onclick="addCategory()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0">+ 종류 추가</button>
+          <input id="newCatInput" type="text" placeholder="새 종류 입력 / New category (예: 떡/베이커리)" class="flex-1 border border-stone-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600/30 outline-none" />
+          <button onclick="addCategory()" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0">+ 추가 · Add</button>
         </div>
         <div id="adminCategoryChips" class="flex flex-wrap gap-1.5 pt-1"></div>
       </div>
 
       <!-- Product Action Buttons Panel -->
-      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+      <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-emerald-900">🌱 판매 물품 직접 등록 및 관리</h3>
+          <h3 class="text-sm font-extrabold text-emerald-950">🌱 판매 물품 직접 등록 · Manage Products</h3>
           <span id="invTotalCount" class="text-xs font-bold text-emerald-700"></span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <button onclick="openProductModal(null)" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold py-2.5 px-3 rounded-xl shadow-sm transition">
-            ➕ 새 물품 1개 직접 등록
+          <button onclick="openProductModal(null)" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold py-2.5 px-3 rounded-xl shadow-sm transition">
+            ➕ 새 물품 등록 · Add Item
           </button>
-          <button onclick="openModal('bulkAddModal')" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs sm:text-sm font-bold py-2.5 px-3 rounded-xl transition">
-            📋 여러 품목 한꺼번에 등록
+          <button onclick="openModal('bulkAddModal')" class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs sm:text-sm font-bold py-2.5 px-3 rounded-xl transition">
+            📋 여러 품목 일괄등록 · Bulk Add
           </button>
           <button onclick="seedDefaultProducts()" class="bg-stone-800 hover:bg-stone-900 text-white text-xs sm:text-sm font-bold py-2.5 px-3 rounded-xl transition">
-            🌿 기본 114종 일괄 불러오기
+            🌿 기본 114종 불러오기 · Load 114
           </button>
         </div>
       </div>
 
       <!-- Search & Quick Filters -->
-      <div class="bg-white rounded-xl border border-stone-200 p-3 space-y-2">
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-3 space-y-2">
         <div class="flex flex-wrap gap-2 items-center">
-          <input id="invSearch" type="text" oninput="renderInventory()" placeholder="품목명 검색..." class="flex-1 min-w-[160px] border border-stone-200 rounded-lg px-3 py-2 text-sm" />
-          <select id="invCatFilter" onchange="renderInventory()" class="border border-stone-200 rounded-lg px-2.5 py-2 text-xs font-semibold"></select>
+          <input id="invSearch" type="text" oninput="renderInventory()" placeholder="품목명 검색 / Search products..." class="flex-1 min-w-[160px] border border-stone-200 rounded-xl px-3 py-2 text-sm" />
+          <select id="invCatFilter" onchange="renderInventory()" class="border border-stone-200 rounded-xl px-2.5 py-2 text-xs font-semibold"></select>
         </div>
         <div class="flex flex-wrap gap-1.5">
-          <button onclick="setInvQuickFilter('all')" id="iqf-all" class="iqf text-xs font-bold px-2.5 py-1 rounded-lg bg-stone-800 text-white">전체</button>
-          <button onclick="setInvQuickFilter('limited')" id="iqf-limited" class="iqf text-xs font-semibold px-2.5 py-1 rounded-lg bg-stone-100 text-stone-600">한정 수량만</button>
-          <button onclick="setInvQuickFilter('soldout')" id="iqf-soldout" class="iqf text-xs font-semibold px-2.5 py-1 rounded-lg bg-stone-100 text-stone-600">품절 품목만</button>
-          <button onclick="unmarkAllSoldOut()" class="ml-auto text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">✓ 전체 품절 해제</button>
+          <button onclick="setInvQuickFilter('all')" id="iqf-all" class="iqf text-xs font-bold px-2.5 py-1 rounded-lg bg-stone-800 text-white">전체 · All</button>
+          <button onclick="setInvQuickFilter('limited')" id="iqf-limited" class="iqf text-xs font-semibold px-2.5 py-1 rounded-lg bg-stone-100 text-stone-600">한정 · Limited</button>
+          <button onclick="setInvQuickFilter('soldout')" id="iqf-soldout" class="iqf text-xs font-semibold px-2.5 py-1 rounded-lg bg-stone-100 text-stone-600">품절 · Sold Out</button>
+          <button onclick="unmarkAllSoldOut()" class="ml-auto text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">✓ 전체 품절 해제 · Restock All</button>
         </div>
       </div>
 
@@ -325,39 +397,39 @@
     <!-- ADMIN TAB 4: DELIVERY SCHEDULE & SETTINGS -->
     <section id="asec-settings" class="hidden space-y-3">
       <!-- Delivery Zones & Days Manager -->
-      <div class="bg-white rounded-2xl border border-stone-200 p-4 space-y-3 shadow-sm">
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-4 space-y-3 shadow-sm">
         <div>
-          <h3 class="font-extrabold text-base text-stone-900">🚚 배달 지역별 가능 요일 설정</h3>
-          <p class="text-xs text-stone-500 mt-0.5">각 지역에서 배달 가능한 요일을 눌러 켜고 끌 수 있습니다. 주문자는 본인 지역에 켜진 요일(날짜)만 선택할 수 있습니다.</p>
+          <h3 class="font-extrabold text-base text-stone-900">🚚 배달 지역별 가능 요일 · Delivery Schedule by Area</h3>
+          <p class="text-xs text-stone-500 mt-0.5">각 지역에서 배달 가능한 요일을 켜고 끌 수 있습니다. · Toggle delivery days for each area.</p>
         </div>
         <div id="adminZonesList" class="space-y-2.5"></div>
         <div class="flex gap-2 pt-2 border-t border-stone-100">
-          <input id="newZoneInput" type="text" placeholder="새 배달 지역 추가 (예: 단몬디)" class="flex-1 border border-stone-300 rounded-xl px-3 py-2 text-sm" />
-          <button onclick="addDeliveryZone()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0">+ 지역 추가</button>
+          <input id="newZoneInput" type="text" placeholder="새 배달 지역 추가 / Add area (예: 단몬디)" class="flex-1 border border-stone-300 rounded-xl px-3 py-2 text-sm" />
+          <button onclick="addDeliveryZone()" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold px-4 py-2 rounded-xl shrink-0">+ 추가 · Add</button>
         </div>
       </div>
 
       <!-- Security & Round Reset -->
-      <div class="bg-white rounded-2xl border border-stone-200 p-4 space-y-4">
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-4 space-y-4">
         <div>
-          <h3 class="font-bold text-sm mb-2">🔐 관리자 비밀번호 변경</h3>
+          <h3 class="font-bold text-sm mb-2">🔐 관리자 비밀번호 변경 · Change Admin PIN</h3>
           <div class="flex gap-2">
-            <input id="newAdminPin" type="password" inputmode="numeric" maxlength="6" placeholder="새 비밀번호 (숫자 4~6자리)" class="flex-1 border border-stone-300 rounded-xl px-3 py-2 text-sm" />
-            <button onclick="changeAdminPin()" class="bg-stone-800 text-white text-xs font-bold px-4 py-2 rounded-xl">변경</button>
+            <input id="newAdminPin" type="password" inputmode="numeric" maxlength="6" placeholder="새 비밀번호 / New PIN (4~6 digits)" class="flex-1 border border-stone-300 rounded-xl px-3 py-2 text-sm" />
+            <button onclick="changeAdminPin()" class="bg-stone-800 text-white text-xs font-bold px-4 py-2 rounded-xl">변경 · Update</button>
           </div>
         </div>
         <hr class="border-stone-100" />
         <div>
-          <h3 class="font-bold text-sm mb-1">🔄 새 주문 회차 시작 (주문 목록 비우기)</h3>
-          <p class="text-xs text-stone-500 mb-2">이전 주 주문을 모두 정리하고 다음 주 주문을 새로 받을 때 사용합니다. (회원 정보·배달 설정·판매 품목은 유지됩니다)</p>
+          <h3 class="font-bold text-sm mb-1">🔄 새 주문 회차 시작 · Reset Orders for New Round</h3>
+          <p class="text-xs text-stone-500 mb-2">이전 주 주문을 비우고 새 주문을 받습니다. (회원·배달일·품목 유지) · Clears orders only; keeps users & products.</p>
           <button onclick="resetOrdersForNewRound()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl">
-            주문 목록 초기화
+            주문 목록 초기화 · Clear All Orders
           </button>
         </div>
         <hr class="border-stone-100" />
         <div>
-          <h3 class="font-bold text-sm mb-1">💾 데이터 백업 (JSON 저장)</h3>
-          <button onclick="exportBackup()" class="mt-1 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold px-3.5 py-2 rounded-xl">현재 데이터 백업 저장 (.json)</button>
+          <h3 class="font-bold text-sm mb-1">💾 데이터 백업 · Backup Data (JSON)</h3>
+          <button onclick="exportBackup()" class="mt-1 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold px-3.5 py-2 rounded-xl">백업 저장 · Download Backup (.json)</button>
         </div>
       </div>
     </section>
@@ -365,158 +437,158 @@
 
   <!-- ==================== MODALS ==================== -->
   <!-- Checkout Modal -->
-  <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto p-5 shadow-2xl">
+  <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-stone-950/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-modal bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-extrabold">🧾 주문서 최종 확인</h3>
-        <button onclick="closeModal('checkoutModal')" class="text-stone-400 hover:text-stone-700 text-xl font-bold px-2">✕</button>
+        <h3 class="text-lg font-extrabold text-stone-900">🧾 주문서 확인 · Order Summary</h3>
+        <button onclick="closeModal('checkoutModal')" class="w-8 h-8 rounded-full bg-stone-100 text-stone-500 hover:text-stone-800 font-bold flex items-center justify-center">✕</button>
       </div>
-      <div id="checkoutItems" class="bg-stone-50 rounded-xl p-3 mb-3 max-h-40 overflow-y-auto space-y-1.5 text-sm"></div>
+      <div id="checkoutItems" class="bg-stone-50 border border-stone-100 rounded-2xl p-3.5 mb-3 max-h-40 overflow-y-auto space-y-1.5 text-sm"></div>
       <div class="flex justify-between items-center font-extrabold text-base px-1 mb-4">
-        <span>총 예상 금액</span>
-        <span id="checkoutTotal" class="text-emerald-700"></span>
+        <span class="text-stone-600">총 예상 금액 · Est. Total</span>
+        <span id="checkoutTotal" class="text-emerald-800 text-lg"></span>
       </div>
 
-      <div id="checkoutAuthNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 mb-3 text-xs text-amber-900">
-        ⚠️ 주문을 진행하려면 먼저 <strong>간편 등록(또는 로그인)</strong>이 필요합니다.
-        <button onclick="closeModal('checkoutModal'); switchCustomerTab('profile');" class="mt-2 w-full bg-emerald-700 text-white font-bold py-2 rounded-lg">간편 등록 / 로그인 하러 가기</button>
+      <div id="checkoutAuthNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 mb-3 text-xs text-amber-900">
+        ⚠️ 주문을 진행하려면 먼저 <strong>간편 등록(또는 로그인)</strong>이 필요합니다.<br/>
+        <span class="text-amber-700">Please register or login first to place an order.</span>
+        <button onclick="closeModal('checkoutModal'); switchCustomerTab('profile');" class="mt-2.5 w-full bg-emerald-800 text-white font-bold py-2.5 rounded-xl">등록 / 로그인 하러 가기 · Go to Login</button>
       </div>
 
-      <form id="checkoutForm" onsubmit="submitOrder(event)" class="space-y-3">
+      <form id="checkoutForm" onsubmit="submitOrder(event)" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-bold text-stone-600 mb-1">수령 방법</label>
+          <label class="block text-xs font-bold text-stone-600 mb-1.5">수령 방법 · Delivery / Pickup</label>
           <div class="grid grid-cols-2 gap-2">
-            <label class="border border-stone-300 rounded-xl p-2.5 flex items-center gap-2 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
-              <input type="radio" name="deliveryType" value="delivery" checked onchange="onDeliveryTypeChange()" class="accent-emerald-700" />
-              <span class="text-sm font-bold">🚚 배달 요청</span>
+            <label class="border border-stone-200 rounded-xl p-2.5 flex items-center gap-2 cursor-pointer has-[:checked]:border-emerald-700 has-[:checked]:bg-emerald-50/70 transition">
+              <input type="radio" name="deliveryType" value="delivery" checked onchange="onDeliveryTypeChange()" class="accent-emerald-800" />
+              <span class="text-xs sm:text-sm font-bold">🚚 배달 · Delivery</span>
             </label>
-            <label class="border border-stone-300 rounded-xl p-2.5 flex items-center gap-2 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
-              <input type="radio" name="deliveryType" value="pickup" onchange="onDeliveryTypeChange()" class="accent-emerald-700" />
-              <span class="text-sm font-bold">🛍️ 직접 수령</span>
+            <label class="border border-stone-200 rounded-xl p-2.5 flex items-center gap-2 cursor-pointer has-[:checked]:border-emerald-700 has-[:checked]:bg-emerald-50/70 transition">
+              <input type="radio" name="deliveryType" value="pickup" onchange="onDeliveryTypeChange()" class="accent-emerald-800" />
+              <span class="text-xs sm:text-sm font-bold">🛍️ 직접수령 · Pickup</span>
             </label>
           </div>
         </div>
 
         <div id="checkoutZoneWrap">
-          <label class="block text-xs font-bold text-stone-600 mb-1">배달 지역 (지역별 지정 요일에 배달)</label>
-          <select id="checkoutZone" onchange="renderCheckoutDateChoices()" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
+          <label class="block text-xs font-bold text-stone-600 mb-1">배달 지역 · Delivery Area</label>
+          <select id="checkoutZone" onchange="renderCheckoutDateChoices()" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm bg-white"></select>
         </div>
 
         <div id="checkoutAddressWrap">
-          <label class="block text-xs font-bold text-stone-600 mb-1">상세 배달 주소 (자동 입력됨)</label>
-          <input id="checkoutAddress" type="text" required class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm" />
+          <label class="block text-xs font-bold text-stone-600 mb-1">상세 배달 주소 · Detailed Address (Auto-filled)</label>
+          <input id="checkoutAddress" type="text" required class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm" />
         </div>
 
         <div>
-          <label id="checkoutDateLabel" class="block text-xs font-bold text-stone-600 mb-1.5">📅 배달 받을 날짜 선택 (필수)</label>
+          <label id="checkoutDateLabel" class="block text-xs font-bold text-stone-600 mb-1.5">📅 배달 받을 날짜 선택 · Select Delivery Date *</label>
           <div id="checkoutDateButtons" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
           <input type="hidden" id="selectedDeliveryDate" required />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-stone-600 mb-1">요청 사항 / 메모 (선택)</label>
-          <input id="checkoutMemo" type="text" placeholder="예: 배추 큰 걸로 부탁드립니다 / 경비실에 맡겨주세요" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm" />
+          <label class="block text-xs font-bold text-stone-600 mb-1">요청 사항 / Note (Optional)</label>
+          <input id="checkoutMemo" type="text" placeholder="예: 경비실에 맡겨주세요 / Leave at security gate" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm" />
         </div>
-        <p class="text-[11px] text-stone-500 text-center">💳 결제는 물건 수령 시 현장에서 진행됩니다.</p>
-        <button id="submitOrderBtn" type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-3.5 rounded-xl shadow-lg text-base transition">
-          주문 완료하기
+        <p class="text-[11px] text-stone-500 text-center">💳 결제는 물건 수령 시 현장에서 진행됩니다. · Cash on Delivery (COD)</p>
+        <button id="submitOrderBtn" type="submit" class="w-full bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-extrabold py-3.5 rounded-2xl shadow-lg shadow-emerald-900/20 text-sm sm:text-base transition active:scale-[0.99]">
+          주문 완료하기 · Place Order
         </button>
       </form>
     </div>
   </div>
 
   <!-- Admin PIN Modal -->
-  <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl">
-      <h3 class="font-extrabold text-base mb-1">🔐 판매자 로그인</h3>
-      <p class="text-xs text-stone-500 mb-3">관리자 비밀번호를 입력하세요. (초기: 0000)</p>
+  <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-stone-950/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="animate-modal bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl">
+      <h3 class="font-extrabold text-base mb-1">🔐 판매자 로그인 · Admin Login</h3>
+      <p class="text-xs text-stone-500 mb-3">관리자 비밀번호 입력 · Enter Admin PIN (Default: 0000)</p>
       <form onsubmit="verifyAdminPin(event)" class="space-y-3">
-        <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="비밀번호 입력" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-center text-lg tracking-widest" />
+        <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="PIN" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-center text-lg tracking-widest" />
         <div class="flex gap-2">
-          <button type="button" onclick="closeModal('adminPinModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 text-sm font-bold">취소</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold">확인</button>
+          <button type="button" onclick="closeModal('adminPinModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 text-sm font-bold">취소 · Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-800 text-white text-sm font-bold">확인 · OK</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Add / Edit Single Product Modal -->
-  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <h3 id="productModalTitle" class="font-extrabold text-base mb-3">➕ 새 판매 물품 등록</h3>
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-stone-950/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="animate-modal bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <h3 id="productModalTitle" class="font-extrabold text-base mb-3">➕ 새 판매 물품 등록 · Add Product</h3>
       <form onsubmit="handleSaveProduct(event)" class="space-y-3">
         <input type="hidden" id="pmId" />
         <div>
-          <label class="block text-xs font-bold text-stone-600 mb-1">카테고리 *</label>
+          <label class="block text-xs font-bold text-stone-600 mb-1">카테고리 · Category *</label>
           <select id="pmCategory" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-stone-600 mb-1">한글 품목명 *</label>
+          <label class="block text-xs font-bold text-stone-600 mb-1">한글 품목명 · Korean Name *</label>
           <input id="pmName" required placeholder="예: 떡국떡, 유기농 상추" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-stone-600 mb-1">영문명 / 부가설명 (선택)</label>
-          <input id="pmEn" placeholder="예: rice cake, fresh lettuce" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm" />
+          <label class="block text-xs font-bold text-stone-600 mb-1">영문 품목명 · English Name (외국인 표시용)</label>
+          <input id="pmEn" placeholder="예: Rice cake, Fresh lettuce" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-xs font-bold text-stone-600 mb-1">가격 (৳) *</label>
+            <label class="block text-xs font-bold text-stone-600 mb-1">가격 (৳) · Price *</label>
             <input id="pmPrice" required type="number" min="0" placeholder="예: 150" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-stone-600 mb-1">판매 단위 *</label>
-            <input id="pmUnit" required placeholder="예: 1봉, 500g, 1kg" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm" />
+            <label class="block text-xs font-bold text-stone-600 mb-1">판매 단위 · Unit *</label>
+            <input id="pmUnit" required placeholder="예: 1pack, 500g, 1kg" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-xs font-bold text-stone-600 mb-1">재고 방식</label>
+            <label class="block text-xs font-bold text-stone-600 mb-1">재고 방식 · Stock</label>
             <select id="pmStockType" onchange="togglePmStockInput()" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm bg-white">
-              <option value="unlimited">충분 (무제한)</option>
-              <option value="limited">선착순 한정 수량</option>
+              <option value="unlimited">충분 · Unlimited</option>
+              <option value="limited">한정 수량 · Limited</option>
             </select>
           </div>
           <div id="pmStockWrap" class="hidden">
-            <label class="block text-xs font-bold text-stone-600 mb-1">한정 수량 (개)</label>
+            <label class="block text-xs font-bold text-stone-600 mb-1">한정 수량 · Qty</label>
             <input id="pmStock" type="number" min="0" value="10" class="w-full border border-amber-300 bg-amber-50 rounded-xl px-3 py-2 text-sm font-bold" />
           </div>
         </div>
         <label class="flex items-center gap-2 text-xs font-bold text-stone-700 pt-1">
           <input type="checkbox" id="pmSoldOut" class="w-4 h-4 accent-rose-600" />
-          임시 품절 상태로 등록
+          임시 품절 상태 · Mark as Sold Out
         </label>
         <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeModal('productModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 text-sm font-bold">취소</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">저장하기</button>
+          <button type="button" onclick="closeModal('productModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 text-sm font-bold">취소 · Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-bold">저장 · Save</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Bulk Add Products Modal -->
-  <div id="bulkAddModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl">
-      <h3 class="font-extrabold text-base mb-1">📋 여러 품목 한꺼번에 등록</h3>
-      <p class="text-xs text-stone-500 mb-3">한 줄에 하나씩 <code class="bg-stone-100 px-1 rounded">품목명, 가격, 단위, 수량</code> 순으로 입력해 주세요. (수량에 <code class="bg-stone-100 px-1 rounded">e</code>를 쓰면 무제한, 숫자를 쓰면 한정 수량)</p>
+  <div id="bulkAddModal" class="hidden fixed inset-0 z-50 bg-stone-950/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="animate-modal bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl">
+      <h3 class="font-extrabold text-base mb-1">📋 여러 품목 일괄 등록 · Bulk Add</h3>
+      <p class="text-xs text-stone-500 mb-3">한 줄에 하나씩 <code class="bg-stone-100 px-1 rounded">한글명, 영문명, 가격, 단위, 수량</code> 순으로 입력 (수량 <code class="bg-stone-100 px-1 rounded">e</code>=무제한)</p>
       <form onsubmit="handleBulkAdd(event)" class="space-y-3">
         <select id="bulkCategory" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
-        <textarea id="bulkText" rows="6" required placeholder="떡국떡, 300, 1kg, e&#10;떡볶이떡, 250, 500g, 15&#10;참기름, 1000, 500ml, 5"
+        <textarea id="bulkText" rows="6" required placeholder="떡국떡, Rice cake (soup), 300, 1kg, e&#10;떡볶이떡, Tteokbokki cake, 250, 500g, 15&#10;참기름, Sesame oil, 1000, 500ml, 5"
           class="w-full border border-stone-300 rounded-xl p-3 text-sm font-mono"></textarea>
         <div class="flex gap-2">
-          <button type="button" onclick="closeModal('bulkAddModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 text-sm font-bold">취소</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold">일괄 등록하기</button>
+          <button type="button" onclick="closeModal('bulkAddModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 text-sm font-bold">취소 · Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-800 text-white text-sm font-bold">일괄 등록 · Add All</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-stone-900/90 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-stone-900/92 backdrop-blur-sm text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-white/10 text-center max-w-[90vw]"></div>
 
 <script>
 // =====================================================================
-// 🔥 [필수 설정] Firebase 프로젝트 설정값을 아래에 붙여넣으세요!
-// Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹) > firebaseConfig 복사
+// 🔥 Firebase 프로젝트 설정 (묵따가차 농장)
 // =====================================================================
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyB47Mbo3pU8y0GpPdzD00SKhs-1bBn3v40",
@@ -527,8 +599,34 @@ const FIREBASE_CONFIG = {
   appId: "1:371686579749:web:5d2b122b275ecc0e41a9cc"
 };
 
-// ==================== DEFAULTS & CONSTANTS ====================
+// ==================== DEFAULTS & BILINGUAL MAPS ====================
 const DEFAULT_CATEGORIES = ['채소/쌈', '곡물/간식', '계란/유제품', '닭/오리', '소고기/곰탕', '김치/반찬', '식혜/가공', '기타'];
+const CATEGORY_ICONS = {
+  '전체': '✨', '채소/쌈': '🥬', '곡물/간식': '🌾', '계란/유제품': '🥚',
+  '닭/오리': '🍗', '소고기/곰탕': '🥩', '김치/반찬': '🌶️', '식혜/가공': '🍯', '기타': '🌿'
+};
+const CATEGORY_EN = {
+  '전체': 'All', '채소/쌈': 'Veggies', '곡물/간식': 'Grains/Snacks', '계란/유제품': 'Eggs/Dairy',
+  '닭/오리': 'Chicken/Duck', '소고기/곰탕': 'Beef/Broth', '김치/반찬': 'Kimchi/Sides', '식혜/가공': 'Drinks/Pantry', '기타': 'Others'
+};
+const ZONE_EN = {
+  '굴산': 'Gulshan', '버나니': 'Banani', '바리다라': 'Baridhara',
+  '바리다라DOHS': 'Baridhara DOHS', '우또라': 'Uttara', '보슌도라': 'Bashundhara',
+  '직접수령': 'Pickup'
+};
+const WEEKDAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+const WEEKDAY_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function getCategoryIcon(cat) { return CATEGORY_ICONS[cat] || '🧺'; }
+function formatCategoryLabel(cat) {
+  const en = CATEGORY_EN[cat];
+  return en ? `${cat} · ${en}` : cat;
+}
+function formatZoneLabel(name) {
+  const en = ZONE_EN[name];
+  return en ? `${name} (${en})` : name;
+}
+
 const DEFAULT_DELIVERY_ZONES = [
   { name: '굴산', days: [2, 5] },
   { name: '버나니', days: [2, 5] },
@@ -537,9 +635,8 @@ const DEFAULT_DELIVERY_ZONES = [
   { name: '우또라', days: [3, 6] },
   { name: '보슌도라', days: [3, 6] }
 ];
-const WEEKDAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
 
-const DEFAULT_PRODUCTS = [{"id": "p001", "category": "채소/쌈", "name": "배추", "en": "chinese cabbage", "price": 200, "unit": "포기 (160~300৳ 크기별 상이)", "isVariable": true, "stockType": "limited", "stock": 10, "soldOut": false, "orderIndex": 1}, {"id": "p002", "category": "채소/쌈", "name": "알타리 무", "en": "small(altari) radish", "price": 170, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 2}, {"id": "p003", "category": "채소/쌈", "name": "무", "en": "radish", "price": 180, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 3}, {"id": "p004", "category": "채소/쌈", "name": "초롱무", "en": "chorong moo", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 15, "soldOut": false, "orderIndex": 4}, {"id": "p005", "category": "채소/쌈", "name": "갓", "en": "green leaf mustard", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 5}, {"id": "p006", "category": "채소/쌈", "name": "돌산갓", "en": "dolsan leaf mustard", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 6}, {"id": "p007", "category": "채소/쌈", "name": "얼갈이 배추", "en": "winter cabbage", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 8, "soldOut": false, "orderIndex": 7}, {"id": "p008", "category": "채소/쌈", "name": "쪽파(양파)", "en": "Green onion leaf (local)", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 8}, {"id": "p009", "category": "채소/쌈", "name": "시금치(한국종)", "en": "spinachKorean", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 9}, {"id": "p010", "category": "채소/쌈", "name": "쑥갓", "en": "crown daisy", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 10}, {"id": "p011", "category": "채소/쌈", "name": "아욱", "en": "mallow", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 11}, {"id": "p012", "category": "채소/쌈", "name": "페퍼민트", "en": "Paper mint", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 12}, {"id": "p013", "category": "채소/쌈", "name": "(호)박잎", "en": "gourd leaf", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 13}, {"id": "p014", "category": "채소/쌈", "name": "가지", "en": "brinjal", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 14}, {"id": "p015", "category": "채소/쌈", "name": "공심채", "en": "morning glory", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 15}, {"id": "p016", "category": "채소/쌈", "name": "케일", "en": "kale", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 16}, {"id": "p017", "category": "채소/쌈", "name": "깻잎", "en": "perilla leaf", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 25, "soldOut": false, "orderIndex": 17}, {"id": "p018", "category": "채소/쌈", "name": "상추", "en": "lettuce", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 12, "soldOut": false, "orderIndex": 18}, {"id": "p019", "category": "채소/쌈", "name": "모듬 쌈 채소", "en": "set (salad)", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 12, "soldOut": false, "orderIndex": 19}, {"id": "p020", "category": "채소/쌈", "name": "참나물", "en": "chamnamul", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 20}, {"id": "p021", "category": "채소/쌈", "name": "부추", "en": "buchoo", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 21}, {"id": "p022", "category": "채소/쌈", "name": "고구마 대(잎)", "en": "sweet potato leaf", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 22}, {"id": "p023", "category": "채소/쌈", "name": "미나리", "en": "minari", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 23}, {"id": "p024", "category": "채소/쌈", "name": "청경채", "en": "bokchoy", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 24}, {"id": "p025", "category": "채소/쌈", "name": "깻잎 순", "en": "small perilla leaf", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 25}, {"id": "p026", "category": "채소/쌈", "name": "고수", "en": "coriander", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 26}, {"id": "p027", "category": "채소/쌈", "name": "비름 나물", "en": "pigweed", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 27}, {"id": "p028", "category": "채소/쌈", "name": "겨자채(gyejachae)", "en": "mustard salad", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 28}, {"id": "p029", "category": "채소/쌈", "name": "냉이", "en": "shepherd's purse", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 29}, {"id": "p030", "category": "곡물/간식", "name": "미숫가루", "en": "Mix garu (roasted mixed grain powder)", "price": 350, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 30}, {"id": "p031", "category": "곡물/간식", "name": "쌀튀밥 (달콤)", "en": "Puffed rice (sweet)", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 31}, {"id": "p032", "category": "곡물/간식", "name": "쌀튀밥 (현미)", "en": "Puffed rice (brown rice)", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 32}, {"id": "p033", "category": "곡물/간식", "name": "옥수수 튀밥", "en": "Puffed corn", "price": 100, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 33}, {"id": "p034", "category": "곡물/간식", "name": "땅콩(속껍질 있음)", "en": "Peanut with red skin", "price": 350, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 34}, {"id": "p035", "category": "곡물/간식", "name": "깐땅콩(속껍질 없음)", "en": "Peanut without  skin", "price": 350, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 35}, {"id": "p036", "category": "곡물/간식", "name": "쌀(백미특) (5kg)", "en": "rice(japonica) S(5kg) new breed", "price": 1250, "unit": "5kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 36}, {"id": "p037", "category": "곡물/간식", "name": "쌀(백미특)(1kg)", "en": "rice(japonica) 특 (1kg)", "price": 270, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 37}, {"id": "p038", "category": "곡물/간식", "name": "현미특(5kg)", "en": "brown rice (5kg)-1", "price": 1650, "unit": "5kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 38}, {"id": "p039", "category": "곡물/간식", "name": "현미 (1kg)", "en": "brown rice (1kg)", "price": 350, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 39}, {"id": "p040", "category": "곡물/간식", "name": "볶은 현미", "en": "roasted brown rice", "price": 200, "unit": "300gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 40}, {"id": "p041", "category": "계란/유제품", "name": "계란(대)", "en": "egg(big)", "price": 280, "unit": "dozen", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 41}, {"id": "p042", "category": "계란/유제품", "name": "계란(소)", "en": "egg(small)", "price": 250, "unit": "dozen", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 42}, {"id": "p043", "category": "닭/오리", "name": "삼계탕닭", "en": "spring chicken", "price": 250, "unit": "pcs", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 43}, {"id": "p044", "category": "닭/오리", "name": "전문 삼계탕닭", "en": "Spring cock", "price": 350, "unit": "pcs.", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 44}, {"id": "p045", "category": "닭/오리", "name": "수탉", "en": "Cock", "price": 600, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 45}, {"id": "p046", "category": "닭/오리", "name": "큰 닭", "en": "chicken", "price": 390, "unit": "1kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 46}, {"id": "p047", "category": "닭/오리", "name": "껍질 벗긴 토막 닭", "en": "chicken skinless cutted", "price": 400, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 47}, {"id": "p048", "category": "닭/오리", "name": "껍질 있는 토막 닭", "en": "chicken withskin cutted", "price": 400, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 48}, {"id": "p049", "category": "닭/오리", "name": "닭다리(통)", "en": "chicken leg", "price": 550, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 49}, {"id": "p050", "category": "닭/오리", "name": "닭봉", "en": "chicken drumstick", "price": 570, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 50}, {"id": "p051", "category": "닭/오리", "name": "닭 넙적다리", "en": "chicken thigh", "price": 550, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 51}, {"id": "p052", "category": "닭/오리", "name": "닭 순살", "en": "chicken boneless", "price": 800, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 52}, {"id": "p053", "category": "닭/오리", "name": "닭 가슴살", "en": "chicken breast", "price": 750, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 53}, {"id": "p054", "category": "닭/오리", "name": "닭날개", "en": "chicken wing", "price": 210, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 54}, {"id": "p055", "category": "닭/오리", "name": "닭 다짐육", "en": "chicken ground meat", "price": 270, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 55}, {"id": "p056", "category": "닭/오리", "name": "뼈 없는 닭발", "en": "boneless chick. Feet", "price": 350, "unit": "500gr", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 56}, {"id": "p057", "category": "닭/오리", "name": "닭 발", "en": "chicken feet", "price": 170, "unit": "500gr", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 57}, {"id": "p058", "category": "닭/오리", "name": "오리(살분리)", "en": "duck(meat-bone splitted)", "price": 800, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 58}, {"id": "p059", "category": "닭/오리", "name": "통오리", "en": "whole duck", "price": 770, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 59}, {"id": "p060", "category": "닭/오리", "name": "훈제 통오리", "en": "smoked duck(whole)", "price": 1700, "unit": "마리 (1700-2000৳ 크기별 상이)", "isVariable": true, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 60}, {"id": "p061", "category": "닭/오리", "name": "훈제 순살 오리", "en": "smoked duck(only meat)", "price": 1700, "unit": "마리 (1700-2000৳ 크기별 상이)", "isVariable": true, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 61}, {"id": "p062", "category": "식혜/가공", "name": "두부", "en": "tofu", "price": 420, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 62}, {"id": "p063", "category": "식혜/가공", "name": "쌀-생강 식혜", "en": "rice juice", "price": 170, "unit": "liter", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 63}, {"id": "p064", "category": "식혜/가공", "name": "수정과", "en": "cinnamon-ginger punch", "price": 150, "unit": "liter", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 64}, {"id": "p065", "category": "식혜/가공", "name": "생강 가루", "en": "ginger powder", "price": 250, "unit": "50gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 65}, {"id": "p066", "category": "식혜/가공", "name": "꿀생강청", "en": "Honey zinger", "price": 300, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 66}, {"id": "p067", "category": "식혜/가공", "name": "백초", "en": "vegetables extract to drink", "price": 300, "unit": "450ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 67}, {"id": "p068", "category": "식혜/가공", "name": "천연 파인애플 식초", "en": "natural pineapple extract", "price": 300, "unit": "450ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 68}, {"id": "p069", "category": "식혜/가공", "name": "사탕수수 식초", "en": "Sugarcane vinegar", "price": 300, "unit": "420ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 69}, {"id": "p070", "category": "식혜/가공", "name": "누룽지", "en": "nuroongji", "price": 150, "unit": "pack", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 70}, {"id": "p071", "category": "식혜/가공", "name": "조청", "en": "grain(rice) syrup", "price": 300, "unit": "bottle", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 71}, {"id": "p072", "category": "식혜/가공", "name": "소고기 스파게티 소스", "en": "spaghetti sauce(beef)", "price": 550, "unit": "450gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 72}, {"id": "p073", "category": "식혜/가공", "name": "토마토 퓨레", "en": "tomato pure", "price": 500, "unit": "bottle(1l)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 73}, {"id": "p074", "category": "식혜/가공", "name": "토마토 잼", "en": "tomato jam", "price": 220, "unit": "180 ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 74}, {"id": "p075", "category": "식혜/가공", "name": "망고 잼", "en": "mango jam", "price": 250, "unit": "bottle", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 75}, {"id": "p076", "category": "식혜/가공", "name": "올리브 청", "en": "olive extract", "price": 500, "unit": "450ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 76}, {"id": "p077", "category": "김치/반찬", "name": "삶은 시래기", "en": "Siregi(steamed radish leaf)", "price": 250, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 77}, {"id": "p078", "category": "김치/반찬", "name": "배추 우거지", "en": "Siregi Bechu Ugeoji", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 78}, {"id": "p079", "category": "김치/반찬", "name": "오이지", "en": "cucumber pickle", "price": 150, "unit": "400gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 79}, {"id": "p080", "category": "김치/반찬", "name": "비트 피클", "en": "Beet pickle", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 80}, {"id": "p081", "category": "김치/반찬", "name": "배추 김치", "en": "cabbage kimchi", "price": 800, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 81}, {"id": "p082", "category": "김치/반찬", "name": "백김치", "en": "cabbage kimchi(white)1kg", "price": 1200, "unit": "1kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 82}, {"id": "p083", "category": "김치/반찬", "name": "무김치", "en": "Moo kimchi new", "price": 500, "unit": "500gm", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 83}, {"id": "p084", "category": "김치/반찬", "name": "알타리 김치", "en": "altari kimchi", "price": 600, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 84}, {"id": "p085", "category": "김치/반찬", "name": "알타리 김치", "en": "altari kimchi", "price": 300, "unit": "250gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 85}, {"id": "p086", "category": "김치/반찬", "name": "열무 물김치", "en": "Yealmo kimchi", "price": 500, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 86}, {"id": "p087", "category": "김치/반찬", "name": "열무 물김치(일반)", "en": "Yealmo water kimchi", "price": 450, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 87}, {"id": "p088", "category": "식혜/가공", "name": "알로에 젤", "en": "Aloe vera gel", "price": 250, "unit": "180ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 88}, {"id": "p089", "category": "김치/반찬", "name": "갓김치(묵은지)", "en": "gat kimchi", "price": 700, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 89}, {"id": "p090", "category": "김치/반찬", "name": "오이김치", "en": "cucumber kimchi", "price": 450, "unit": "1개/봉", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 90}, {"id": "p091", "category": "김치/반찬", "name": "깻잎 김치", "en": "kennip kimchi", "price": 300, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 91}, {"id": "p092", "category": "김치/반찬", "name": "삭힌 깻잎", "en": "kennip pickle", "price": 150, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 92}, {"id": "p093", "category": "소고기/곰탕", "name": "소불고기", "en": "bulgogi", "price": 900, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 93}, {"id": "p094", "category": "소고기/곰탕", "name": "소국거리", "en": "soup", "price": 850, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 94}, {"id": "p095", "category": "소고기/곰탕", "name": "소 장조림감", "en": "shank", "price": 1700, "unit": "1kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 95}, {"id": "p096", "category": "소고기/곰탕", "name": "소 다짐육", "en": "ground beef", "price": 900, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 96}, {"id": "p097", "category": "소고기/곰탕", "name": "갈비", "en": "short rib", "price": 1700, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 97}, {"id": "p098", "category": "소고기/곰탕", "name": "안심-스테이크용 냉동", "en": "tenderloin-ice(steak)", "price": 3000, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 98}, {"id": "p099", "category": "소고기/곰탕", "name": "등심- 스테이크용 냉동", "en": "sirloin(rib eye) - iced for steak", "price": 2500, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 99}, {"id": "p100", "category": "소고기/곰탕", "name": "보섭살-스테이크용 냉동", "en": "top sirloin butt -iced for steak", "price": 2300, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 100}, {"id": "p101", "category": "소고기/곰탕", "name": "부채살 - 스테이크용 냉동", "en": "chuck steak - iced for steak", "price": 2300, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 101}, {"id": "p102", "category": "소고기/곰탕", "name": "사골 (sagol)", "en": "leg bone", "price": 700, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 102}, {"id": "p103", "category": "소고기/곰탕", "name": "사골 육수", "en": "sagol soup", "price": 450, "unit": "liter", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 103}, {"id": "p104", "category": "소고기/곰탕", "name": "소 머리 뼈 육수", "en": "cow head broth", "price": 600, "unit": "1.5liter", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 104}, {"id": "p105", "category": "소고기/곰탕", "name": "소 머리 고기", "en": "cow head meat", "price": 400, "unit": "300gram", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 105}, {"id": "p106", "category": "소고기/곰탕", "name": "꼬리뼈", "en": "tail bone", "price": 800, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 106}, {"id": "p107", "category": "소고기/곰탕", "name": "등뼈", "en": "back bone", "price": 650, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 107}, {"id": "p108", "category": "소고기/곰탕", "name": "도가니", "en": "Dogani", "price": 900, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 108}, {"id": "p109", "category": "소고기/곰탕", "name": "도가니탕 세트", "en": "Dogani + soup set", "price": 1200, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 109}, {"id": "p110", "category": "소고기/곰탕", "name": "우족", "en": "beef feet", "price": 700, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 110}, {"id": "p111", "category": "계란/유제품", "name": "우유", "en": "milk", "price": 140, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 111}, {"id": "p112", "category": "계란/유제품", "name": "우유(미살균)", "en": "milk raw", "price": 90, "unit": "1개/봉", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 112}, {"id": "p113", "category": "계란/유제품", "name": "요구르트 (대)", "en": "yogurt", "price": 280, "unit": "320gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 113}, {"id": "p114", "category": "계란/유제품", "name": "요구르트 (소)", "en": "yogurt (small)", "price": 170, "unit": "180gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 114}];
+const DEFAULT_PRODUCTS = [{"id": "p001", "category": "채소/쌈", "name": "배추", "en": "chinese cabbage", "price": 200, "unit": "포기 (160~300৳ 크기별 상이 / varies by size)", "isVariable": true, "stockType": "limited", "stock": 10, "soldOut": false, "orderIndex": 1}, {"id": "p002", "category": "채소/쌈", "name": "알타리 무", "en": "small(altari) radish", "price": 170, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 2}, {"id": "p003", "category": "채소/쌈", "name": "무", "en": "radish", "price": 180, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 3}, {"id": "p004", "category": "채소/쌈", "name": "초롱무", "en": "chorong moo", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 15, "soldOut": false, "orderIndex": 4}, {"id": "p005", "category": "채소/쌈", "name": "갓", "en": "green leaf mustard", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 5}, {"id": "p006", "category": "채소/쌈", "name": "돌산갓", "en": "dolsan leaf mustard", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 6}, {"id": "p007", "category": "채소/쌈", "name": "얼갈이 배추", "en": "winter cabbage", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 8, "soldOut": false, "orderIndex": 7}, {"id": "p008", "category": "채소/쌈", "name": "쪽파(양파)", "en": "Green onion leaf (local)", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 8}, {"id": "p009", "category": "채소/쌈", "name": "시금치(한국종)", "en": "spinachKorean", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 9}, {"id": "p010", "category": "채소/쌈", "name": "쑥갓", "en": "crown daisy", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 10}, {"id": "p011", "category": "채소/쌈", "name": "아욱", "en": "mallow", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 11}, {"id": "p012", "category": "채소/쌈", "name": "페퍼민트", "en": "Paper mint", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 12}, {"id": "p013", "category": "채소/쌈", "name": "(호)박잎", "en": "gourd leaf", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 13}, {"id": "p014", "category": "채소/쌈", "name": "가지", "en": "brinjal", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 14}, {"id": "p015", "category": "채소/쌈", "name": "공심채", "en": "morning glory", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 15}, {"id": "p016", "category": "채소/쌈", "name": "케일", "en": "kale", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 16}, {"id": "p017", "category": "채소/쌈", "name": "깻잎", "en": "perilla leaf", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 25, "soldOut": false, "orderIndex": 17}, {"id": "p018", "category": "채소/쌈", "name": "상추", "en": "lettuce", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 12, "soldOut": false, "orderIndex": 18}, {"id": "p019", "category": "채소/쌈", "name": "모듬 쌈 채소", "en": "set (salad)", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 12, "soldOut": false, "orderIndex": 19}, {"id": "p020", "category": "채소/쌈", "name": "참나물", "en": "chamnamul", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 20}, {"id": "p021", "category": "채소/쌈", "name": "부추", "en": "buchoo", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 21}, {"id": "p022", "category": "채소/쌈", "name": "고구마 대(잎)", "en": "sweet potato leaf", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 22}, {"id": "p023", "category": "채소/쌈", "name": "미나리", "en": "minari", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 23}, {"id": "p024", "category": "채소/쌈", "name": "청경채", "en": "bokchoy", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 24}, {"id": "p025", "category": "채소/쌈", "name": "깻잎 순", "en": "small perilla leaf", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 25}, {"id": "p026", "category": "채소/쌈", "name": "고수", "en": "coriander", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 26}, {"id": "p027", "category": "채소/쌈", "name": "비름 나물", "en": "pigweed", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 27}, {"id": "p028", "category": "채소/쌈", "name": "겨자채(gyejachae)", "en": "mustard salad", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 28}, {"id": "p029", "category": "채소/쌈", "name": "냉이", "en": "shepherd's purse", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 29}, {"id": "p030", "category": "곡물/간식", "name": "미숫가루", "en": "Mix garu (roasted mixed grain powder)", "price": 350, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 30}, {"id": "p031", "category": "곡물/간식", "name": "쌀튀밥 (달콤)", "en": "Puffed rice (sweet)", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 31}, {"id": "p032", "category": "곡물/간식", "name": "쌀튀밥 (현미)", "en": "Puffed rice (brown rice)", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 32}, {"id": "p033", "category": "곡물/간식", "name": "옥수수 튀밥", "en": "Puffed corn", "price": 100, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 33}, {"id": "p034", "category": "곡물/간식", "name": "땅콩(속껍질 있음)", "en": "Peanut with red skin", "price": 350, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 34}, {"id": "p035", "category": "곡물/간식", "name": "깐땅콩(속껍질 없음)", "en": "Peanut without  skin", "price": 350, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 35}, {"id": "p036", "category": "곡물/간식", "name": "쌀(백미특) (5kg)", "en": "rice(japonica) S(5kg) new breed", "price": 1250, "unit": "5kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 36}, {"id": "p037", "category": "곡물/간식", "name": "쌀(백미특)(1kg)", "en": "rice(japonica) 특 (1kg)", "price": 270, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 37}, {"id": "p038", "category": "곡물/간식", "name": "현미특(5kg)", "en": "brown rice (5kg)-1", "price": 1650, "unit": "5kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 38}, {"id": "p039", "category": "곡물/간식", "name": "현미 (1kg)", "en": "brown rice (1kg)", "price": 350, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 39}, {"id": "p040", "category": "곡물/간식", "name": "볶은 현미", "en": "roasted brown rice", "price": 200, "unit": "300gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 40}, {"id": "p041", "category": "계란/유제품", "name": "계란(대)", "en": "egg(big)", "price": 280, "unit": "dozen", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 41}, {"id": "p042", "category": "계란/유제품", "name": "계란(소)", "en": "egg(small)", "price": 250, "unit": "dozen", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 42}, {"id": "p043", "category": "닭/오리", "name": "삼계탕닭", "en": "spring chicken", "price": 250, "unit": "pcs", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 43}, {"id": "p044", "category": "닭/오리", "name": "전문 삼계탕닭", "en": "Spring cock", "price": 350, "unit": "pcs.", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 44}, {"id": "p045", "category": "닭/오리", "name": "수탉", "en": "Cock", "price": 600, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 45}, {"id": "p046", "category": "닭/오리", "name": "큰 닭", "en": "chicken", "price": 390, "unit": "1kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 46}, {"id": "p047", "category": "닭/오리", "name": "껍질 벗긴 토막 닭", "en": "chicken skinless cutted", "price": 400, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 47}, {"id": "p048", "category": "닭/오리", "name": "껍질 있는 토막 닭", "en": "chicken withskin cutted", "price": 400, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 48}, {"id": "p049", "category": "닭/오리", "name": "닭다리(통)", "en": "chicken leg", "price": 550, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 49}, {"id": "p050", "category": "닭/오리", "name": "닭봉", "en": "chicken drumstick", "price": 570, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 50}, {"id": "p051", "category": "닭/오리", "name": "닭 넙적다리", "en": "chicken thigh", "price": 550, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 51}, {"id": "p052", "category": "닭/오리", "name": "닭 순살", "en": "chicken boneless", "price": 800, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 52}, {"id": "p053", "category": "닭/오리", "name": "닭 가슴살", "en": "chicken breast", "price": 750, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 53}, {"id": "p054", "category": "닭/오리", "name": "닭날개", "en": "chicken wing", "price": 210, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 54}, {"id": "p055", "category": "닭/오리", "name": "닭 다짐육", "en": "chicken ground meat", "price": 270, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 55}, {"id": "p056", "category": "닭/오리", "name": "뼈 없는 닭발", "en": "boneless chick. Feet", "price": 350, "unit": "500gr", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 56}, {"id": "p057", "category": "닭/오리", "name": "닭 발", "en": "chicken feet", "price": 170, "unit": "500gr", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 57}, {"id": "p058", "category": "닭/오리", "name": "오리(살분리)", "en": "duck(meat-bone splitted)", "price": 800, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 58}, {"id": "p059", "category": "닭/오리", "name": "통오리", "en": "whole duck", "price": 770, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 59}, {"id": "p060", "category": "닭/오리", "name": "훈제 통오리", "en": "smoked duck(whole)", "price": 1700, "unit": "마리 (1700-2000৳ 크기별 상이 / varies by size)", "isVariable": true, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 60}, {"id": "p061", "category": "닭/오리", "name": "훈제 순살 오리", "en": "smoked duck(only meat)", "price": 1700, "unit": "마리 (1700-2000৳ 크기별 상이 / varies by size)", "isVariable": true, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 61}, {"id": "p062", "category": "식혜/가공", "name": "두부", "en": "tofu", "price": 420, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 62}, {"id": "p063", "category": "식혜/가공", "name": "쌀-생강 식혜", "en": "rice juice", "price": 170, "unit": "liter", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 63}, {"id": "p064", "category": "식혜/가공", "name": "수정과", "en": "cinnamon-ginger punch", "price": 150, "unit": "liter", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 64}, {"id": "p065", "category": "식혜/가공", "name": "생강 가루", "en": "ginger powder", "price": 250, "unit": "50gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 65}, {"id": "p066", "category": "식혜/가공", "name": "꿀생강청", "en": "Honey zinger", "price": 300, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 66}, {"id": "p067", "category": "식혜/가공", "name": "백초", "en": "vegetables extract to drink", "price": 300, "unit": "450ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 67}, {"id": "p068", "category": "식혜/가공", "name": "천연 파인애플 식초", "en": "natural pineapple extract", "price": 300, "unit": "450ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 68}, {"id": "p069", "category": "식혜/가공", "name": "사탕수수 식초", "en": "Sugarcane vinegar", "price": 300, "unit": "420ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 69}, {"id": "p070", "category": "식혜/가공", "name": "누룽지", "en": "nuroongji", "price": 150, "unit": "pack", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 70}, {"id": "p071", "category": "식혜/가공", "name": "조청", "en": "grain(rice) syrup", "price": 300, "unit": "bottle", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 71}, {"id": "p072", "category": "식혜/가공", "name": "소고기 스파게티 소스", "en": "spaghetti sauce(beef)", "price": 550, "unit": "450gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 72}, {"id": "p073", "category": "식혜/가공", "name": "토마토 퓨레", "en": "tomato pure", "price": 500, "unit": "bottle(1l)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 73}, {"id": "p074", "category": "식혜/가공", "name": "토마토 잼", "en": "tomato jam", "price": 220, "unit": "180 ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 74}, {"id": "p075", "category": "식혜/가공", "name": "망고 잼", "en": "mango jam", "price": 250, "unit": "bottle", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 75}, {"id": "p076", "category": "식혜/가공", "name": "올리브 청", "en": "olive extract", "price": 500, "unit": "450ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 76}, {"id": "p077", "category": "김치/반찬", "name": "삶은 시래기", "en": "Siregi(steamed radish leaf)", "price": 250, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 77}, {"id": "p078", "category": "김치/반찬", "name": "배추 우거지", "en": "Siregi Bechu Ugeoji", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 78}, {"id": "p079", "category": "김치/반찬", "name": "오이지", "en": "cucumber pickle", "price": 150, "unit": "400gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 79}, {"id": "p080", "category": "김치/반찬", "name": "비트 피클", "en": "Beet pickle", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 80}, {"id": "p081", "category": "김치/반찬", "name": "배추 김치", "en": "cabbage kimchi", "price": 800, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 81}, {"id": "p082", "category": "김치/반찬", "name": "백김치", "en": "cabbage kimchi(white)1kg", "price": 1200, "unit": "1kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 82}, {"id": "p083", "category": "김치/반찬", "name": "무김치", "en": "Moo kimchi new", "price": 500, "unit": "500gm", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 83}, {"id": "p084", "category": "김치/반찬", "name": "알타리 김치", "en": "altari kimchi", "price": 600, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 84}, {"id": "p085", "category": "김치/반찬", "name": "알타리 김치", "en": "altari kimchi", "price": 300, "unit": "250gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 85}, {"id": "p086", "category": "김치/반찬", "name": "열무 물김치", "en": "Yealmo kimchi", "price": 500, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 86}, {"id": "p087", "category": "김치/반찬", "name": "열무 물김치(일반)", "en": "Yealmo water kimchi", "price": 450, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 87}, {"id": "p088", "category": "식혜/가공", "name": "알로에 젤", "en": "Aloe vera gel", "price": 250, "unit": "180ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 88}, {"id": "p089", "category": "김치/반찬", "name": "갓김치(묵은지)", "en": "gat kimchi", "price": 700, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 89}, {"id": "p090", "category": "김치/반찬", "name": "오이김치", "en": "cucumber kimchi", "price": 450, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 90}, {"id": "p091", "category": "김치/반찬", "name": "깻잎 김치", "en": "kennip kimchi", "price": 300, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 91}, {"id": "p092", "category": "김치/반찬", "name": "삭힌 깻잎", "en": "kennip pickle", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 92}, {"id": "p093", "category": "소고기/곰탕", "name": "소불고기", "en": "bulgogi", "price": 900, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 93}, {"id": "p094", "category": "소고기/곰탕", "name": "소국거리", "en": "soup", "price": 850, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 94}, {"id": "p095", "category": "소고기/곰탕", "name": "소 장조림감", "en": "shank", "price": 1700, "unit": "1kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 95}, {"id": "p096", "category": "소고기/곰탕", "name": "소 다짐육", "en": "ground beef", "price": 900, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 96}, {"id": "p097", "category": "소고기/곰탕", "name": "갈비", "en": "short rib", "price": 1700, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 97}, {"id": "p098", "category": "소고기/곰탕", "name": "안심-스테이크용 냉동", "en": "tenderloin-ice(steak)", "price": 3000, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 98}, {"id": "p099", "category": "소고기/곰탕", "name": "등심- 스테이크용 냉동", "en": "sirloin(rib eye) - iced for steak", "price": 2500, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 99}, {"id": "p100", "category": "소고기/곰탕", "name": "보섭살-스테이크용 냉동", "en": "top sirloin butt -iced for steak", "price": 2300, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 100}, {"id": "p101", "category": "소고기/곰탕", "name": "부채살 - 스테이크용 냉동", "en": "chuck steak - iced for steak", "price": 2300, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 101}, {"id": "p102", "category": "소고기/곰탕", "name": "사골 (sagol)", "en": "leg bone", "price": 700, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 102}, {"id": "p103", "category": "소고기/곰탕", "name": "사골 육수", "en": "sagol soup", "price": 450, "unit": "liter", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 103}, {"id": "p104", "category": "소고기/곰탕", "name": "소 머리 뼈 육수", "en": "cow head broth", "price": 600, "unit": "1.5liter", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 104}, {"id": "p105", "category": "소고기/곰탕", "name": "소 머리 고기", "en": "cow head meat", "price": 400, "unit": "300gram", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 105}, {"id": "p106", "category": "소고기/곰탕", "name": "꼬리뼈", "en": "tail bone", "price": 800, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 106}, {"id": "p107", "category": "소고기/곰탕", "name": "등뼈", "en": "back bone", "price": 650, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 107}, {"id": "p108", "category": "소고기/곰탕", "name": "도가니", "en": "Dogani", "price": 900, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 108}, {"id": "p109", "category": "소고기/곰탕", "name": "도가니탕 세트", "en": "Dogani + soup set", "price": 1200, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 109}, {"id": "p110", "category": "소고기/곰탕", "name": "우족", "en": "beef feet", "price": 700, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 110}, {"id": "p111", "category": "계란/유제품", "name": "우유", "en": "milk", "price": 140, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 111}, {"id": "p112", "category": "계란/유제품", "name": "우유(미살균)", "en": "milk raw", "price": 90, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 112}, {"id": "p113", "category": "계란/유제품", "name": "요구르트 (대)", "en": "yogurt", "price": 280, "unit": "320gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 113}, {"id": "p114", "category": "계란/유제품", "name": "요구르트 (소)", "en": "yogurt (small)", "price": 170, "unit": "180gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 114}];
 const LOCAL_STATE_KEY = 'muktagachha_farm_local_v3';
 const USER_AUTH_KEY = 'muktagachha_user_auth_v2';
 
@@ -551,7 +648,7 @@ let unsubAdminOrders = null;
 let state = {
   settings: {
     isOpen: true,
-    notice: '묵따가차 농장 주간 주문을 받습니다! 지역별 지정 배달일을 선택해 주문해 주세요.',
+    notice: '묵따가차 농장 주간 주문입니다! 지역별 지정 배달일을 선택해 주세요. / Weekly Muktagachha Farm order! Please select your area & delivery date.',
     adminPin: '0000',
     categories: [...DEFAULT_CATEGORIES],
     deliveryZones: JSON.parse(JSON.stringify(DEFAULT_DELIVERY_ZONES))
@@ -559,7 +656,7 @@ let state = {
   products: [],
   myOrders: [],
   adminOrders: [],
-  currentUser: null // { phoneKey, name, phone, zone, address, pin }
+  currentUser: null
 };
 
 let localUsers = {};
@@ -569,7 +666,48 @@ let orderFilter = 'all';
 let invQuickFilter = 'all';
 let isAdminActive = false;
 
-// ==================== INIT (FIREBASE OPTIMIZED FOR FREE TIER) ====================
+// ==================== FLY-TO-CART ANIMATION ====================
+function triggerFlyToCart(sourceBtn, emoji) {
+  try {
+    const targetEl = document.getElementById('cartIconTarget');
+    if (!sourceBtn || !targetEl) return;
+    const sRect = sourceBtn.getBoundingClientRect();
+    const tRect = targetEl.getBoundingClientRect();
+    if (!tRect.width) return;
+
+    const orb = document.createElement('div');
+    orb.className = 'fly-orb';
+    orb.textContent = emoji || '🌿';
+    const startX = sRect.left + sRect.width / 2 - 19;
+    const startY = sRect.top + sRect.height / 2 - 19;
+    const endX = tRect.left + tRect.width / 2 - 19;
+    const endY = tRect.top + tRect.height / 2 - 19;
+
+    orb.style.left = startX + 'px';
+    orb.style.top = startY + 'px';
+    document.body.appendChild(orb);
+
+    const dx = endX - startX;
+    const dy = endY - startY;
+    const midX = dx * 0.45;
+    const midY = Math.min(dy * 0.3, -70) - 45;
+
+    const anim = orb.animate([
+      { transform: 'translate(0px, 0px) scale(0.85)', opacity: 1 },
+      { transform: `translate(${midX}px, ${midY}px) scale(1.18)`, opacity: 1, offset: 0.42 },
+      { transform: `translate(${dx}px, ${dy}px) scale(0.35)`, opacity: 0.2 }
+    ], { duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+
+    anim.onfinish = () => {
+      orb.remove();
+      targetEl.classList.remove('animate-cart-pop');
+      void targetEl.offsetWidth;
+      targetEl.classList.add('animate-cart-pop');
+    };
+  } catch (e) {}
+}
+
+// ==================== INIT (FIREBASE OPTIMIZED) ====================
 async function initApp() {
   const isConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes('여기에_');
   if (isConfigured && typeof firebase !== 'undefined') {
@@ -584,7 +722,7 @@ async function initApp() {
       console.error('Firebase init error:', err);
       useFirebase = false;
       initLocalMode();
-      showToast('Firebase 연결 실패 — 로컬 모드로 실행됩니다.');
+      showToast('Firebase 연결 실패 · Local mode active');
     }
   } else {
     initLocalMode();
@@ -630,7 +768,6 @@ function syncMyOrdersLocal() {
 }
 
 async function startFirebaseSync() {
-  // 1. Settings (1 read)
   db.collection('meta').doc('settings').onSnapshot(doc => {
     if (doc.exists) {
       const data = doc.data();
@@ -654,12 +791,10 @@ async function startFirebaseSync() {
     }
   });
 
-  // 2. Catalog (1 single doc for all products -> 1 read instead of 114!)
   db.collection('meta').doc('catalog').onSnapshot(async doc => {
     if (doc.exists && Array.isArray(doc.data().items)) {
       state.products = doc.data().items;
     } else {
-      // Auto-migrate legacy v2 'products' collection if it exists
       const legacy = await db.collection('products').get();
       if (!legacy.empty) {
         const arr = [];
@@ -676,7 +811,6 @@ async function startFirebaseSync() {
     if (isAdminActive) renderInventory();
   });
 
-  // 3. Auto-login & subscribe ONLY to own orders
   await restoreAutoLoginFirebase();
   subscribeMyOrdersFirebase();
   renderCategories();
@@ -724,11 +858,11 @@ function unsubscribeAdminOrdersFirebase() {
 function renderDbStatusBanner() {
   const el = document.getElementById('dbStatusBanner');
   if (useFirebase) {
-    el.className = 'rounded-xl px-3.5 py-2.5 mb-3 text-xs font-semibold flex items-center justify-between bg-emerald-100 text-emerald-900 border border-emerald-300 no-print';
-    el.innerHTML = `<span>🟢 Firebase 실시간 DB 연결됨 (무료 한도 최적화 모드 적용중)</span>`;
+    el.className = 'rounded-2xl px-4 py-2.5 mb-3 text-xs font-semibold flex items-center justify-between bg-emerald-100 text-emerald-900 border border-emerald-300 no-print';
+    el.innerHTML = `<span>🟢 Firebase 실시간 DB 연결됨 · Firebase Live Sync Active</span>`;
   } else {
-    el.className = 'rounded-xl px-3.5 py-2.5 mb-3 text-xs font-semibold flex items-center justify-between bg-amber-100 text-amber-900 border border-amber-300 no-print';
-    el.innerHTML = `<span>⚠️ 현재 로컬 테스트 모드입니다. 파일 상단의 FIREBASE_CONFIG를 입력하면 실시간 연동됩니다.</span>`;
+    el.className = 'rounded-2xl px-4 py-2.5 mb-3 text-xs font-semibold flex items-center justify-between bg-amber-100 text-amber-900 border border-amber-300 no-print';
+    el.innerHTML = `<span>⚠️ 로컬 테스트 모드 · Local Test Mode</span>`;
   }
 }
 
@@ -747,9 +881,11 @@ function normalizePhone(p) { return (p || '').replace(/[^0-9]/g, ''); }
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
-  t.classList.remove('hidden');
+  t.classList.remove('hidden', 'animate-toast');
+  void t.offsetWidth;
+  t.classList.add('animate-toast');
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+  window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
 }
 
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
@@ -759,15 +895,14 @@ function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 function getZoneObj(zoneName) {
   return state.settings.deliveryZones.find(z => z.name === zoneName) || state.settings.deliveryZones[0];
 }
-
-function formatDaysKor(days) {
-  if (!days || !days.length) return '지정된 요일 없음';
-  return [...days].sort((a,b) => a - b).map(d => WEEKDAY_NAMES[d]).join(', ') + '요일';
+function formatDaysBilingual(days) {
+  if (!days || !days.length) return '지정 요일 없음 / No days set';
+  const sorted = [...days].sort((a,b) => a - b);
+  return sorted.map(d => `${WEEKDAY_NAMES[d]}(${WEEKDAY_EN[d]})`).join(', ');
 }
-
 function populateAllZoneSelects() {
   const zones = state.settings.deliveryZones || [];
-  const opts = zones.map(z => `<option value="${escapeHtml(z.name)}">${escapeHtml(z.name)} (${formatDaysKor(z.days)})</option>`).join('');
+  const opts = zones.map(z => `<option value="${escapeHtml(z.name)}">${escapeHtml(formatZoneLabel(z.name))} · ${formatDaysBilingual(z.days)}</option>`).join('');
   ['regZone', 'editZone', 'checkoutZone'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -778,15 +913,13 @@ function populateAllZoneSelects() {
   showZoneHint('regZone', 'regZoneHint');
   showZoneHint('editZone', 'editZoneHint');
 }
-
 function showZoneHint(selectId, hintId) {
   const sel = document.getElementById(selectId);
   const hint = document.getElementById(hintId);
   if (!sel || !hint) return;
   const z = getZoneObj(sel.value);
-  hint.textContent = z ? `📅 배달 가능 요일: ${formatDaysKor(z.days)}` : '';
+  hint.textContent = z ? `📅 배달 가능 요일 / Delivery Days: ${formatDaysBilingual(z.days)}` : '';
 }
-
 function getUpcomingDatesForDays(allowedDays, count = 6, startOffsetDays = 1) {
   const results = [];
   if (!allowedDays || !allowedDays.length) return results;
@@ -797,11 +930,12 @@ function getUpcomingDatesForDays(allowedDays, count = 6, startOffsetDays = 1) {
       const yyyy = d.getFullYear();
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const dd = String(d.getDate()).padStart(2, '0');
-      const wk = WEEKDAY_NAMES[d.getDay()];
+      const wkKo = WEEKDAY_NAMES[d.getDay()];
+      const wkEn = WEEKDAY_EN[d.getDay()];
       results.push({
         iso: `${yyyy}-${mm}-${dd}`,
-        label: `${mm}/${dd} (${wk})`,
-        full: `${yyyy}-${mm}-${dd} (${wk})`
+        label: `${mm}/${dd} (${wkKo}/${wkEn})`,
+        full: `${yyyy}-${mm}-${dd} (${wkKo}/${wkEn})`
       });
     }
   }
@@ -811,7 +945,6 @@ function getUpcomingDatesForDays(allowedDays, count = 6, startOffsetDays = 1) {
 // ==================== AUTH & AUTO-LOGIN ====================
 function saveAutoLoginCreds(phoneKey, pin) { localStorage.setItem(USER_AUTH_KEY, JSON.stringify({ phoneKey, pin })); }
 function clearAutoLoginCreds() { localStorage.removeItem(USER_AUTH_KEY); }
-
 function restoreAutoLoginLocal() {
   try {
     const creds = JSON.parse(localStorage.getItem(USER_AUTH_KEY) || 'null');
@@ -820,7 +953,6 @@ function restoreAutoLoginLocal() {
     }
   } catch (e) {}
 }
-
 async function restoreAutoLoginFirebase() {
   try {
     const creds = JSON.parse(localStorage.getItem(USER_AUTH_KEY) || 'null');
@@ -840,16 +972,16 @@ async function handleRegister(e) {
   const zone = document.getElementById('regZone').value;
   const address = document.getElementById('regAddress').value.trim();
   const pin = document.getElementById('regPin').value.trim();
-  if (phoneKey.length < 6) return showToast('올바른 전화번호를 입력해 주세요.');
+  if (phoneKey.length < 6) return showToast('올바른 전화번호를 입력해 주세요. / Please enter a valid phone number.');
 
   const userData = { name, phone: phoneRaw, zone, address, pin };
   if (useFirebase) {
     const ref = db.collection('users').doc(phoneKey);
     const snap = await ref.get();
-    if (snap.exists) return showToast('이미 등록된 번호입니다. 기존 회원 로그인을 이용해 주세요.');
+    if (snap.exists) return showToast('이미 등록된 번호입니다. 로그인해 주세요. / Already registered. Please login.');
     await ref.set(userData);
   } else {
-    if (localUsers[phoneKey]) return showToast('이미 등록된 번호입니다. 기존 회원 로그인을 이용해 주세요.');
+    if (localUsers[phoneKey]) return showToast('이미 등록된 번호입니다. 로그인해 주세요. / Already registered. Please login.');
     localUsers[phoneKey] = userData;
     saveLocalState();
   }
@@ -858,7 +990,7 @@ async function handleRegister(e) {
   saveAutoLoginCreds(phoneKey, pin);
   if (useFirebase) subscribeMyOrdersFirebase(); else syncMyOrdersLocal();
   renderUserBar();
-  showToast('등록 완료! 다음부터 자동 로그인됩니다.');
+  showToast('등록 완료! 자동 로그인됩니다. / Registered! Auto-login enabled.');
   switchCustomerTab('shop');
 }
 
@@ -867,22 +999,18 @@ async function handleLogin(e) {
   const phoneKey = normalizePhone(document.getElementById('loginPhone').value);
   const pin = document.getElementById('loginPin').value.trim();
   let user = null;
-
   if (useFirebase) {
     const snap = await db.collection('users').doc(phoneKey).get();
     if (snap.exists) user = snap.data();
   } else {
     user = localUsers[phoneKey];
   }
-
-  if (!user || user.pin !== pin) {
-    return showToast('전화번호 또는 4자리 비밀번호가 일치하지 않습니다.');
-  }
+  if (!user || user.pin !== pin) return showToast('전화번호 또는 비밀번호가 일치하지 않습니다. / Invalid phone or PIN.');
   state.currentUser = { phoneKey, ...user };
   saveAutoLoginCreds(phoneKey, pin);
   if (useFirebase) subscribeMyOrdersFirebase(); else syncMyOrdersLocal();
   renderUserBar();
-  showToast(`${user.name}님, 로그인되었습니다.`);
+  showToast(`${user.name}님 로그인되었습니다. / Welcome, ${user.name}!`);
   switchCustomerTab('shop');
 }
 
@@ -895,7 +1023,6 @@ async function handleUpdateProfile(e) {
   state.currentUser.name = name;
   state.currentUser.zone = zone;
   state.currentUser.address = address;
-
   if (useFirebase) {
     await db.collection('users').doc(state.currentUser.phoneKey).update({ name, zone, address });
   } else {
@@ -903,7 +1030,7 @@ async function handleUpdateProfile(e) {
     saveLocalState();
   }
   renderUserBar();
-  showToast('정보가 저장되었습니다.');
+  showToast('정보가 저장되었습니다. / Profile saved.');
 }
 
 function handleLogout() {
@@ -911,7 +1038,7 @@ function handleLogout() {
   clearAutoLoginCreds();
   if (useFirebase) subscribeMyOrdersFirebase(); else syncMyOrdersLocal();
   renderUserBar();
-  showToast('로그아웃되었습니다.');
+  showToast('로그아웃되었습니다. / Logged out.');
 }
 
 // ==================== CUSTOMER UI ====================
@@ -919,12 +1046,12 @@ function renderHeaderAndNotice() {
   const badge = document.getElementById('headerStatusBadge');
   const closedAlert = document.getElementById('closedAlert');
   if (state.settings.isOpen) {
-    badge.textContent = '접수중';
-    badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500 text-white';
+    badge.textContent = '● 접수중 · Open';
+    badge.className = 'text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/90 text-white shadow-sm';
     closedAlert.classList.add('hidden');
   } else {
-    badge.textContent = '주문마감';
-    badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-500 text-white';
+    badge.textContent = '마감 · Closed';
+    badge.className = 'text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-500 text-white shadow-sm';
     closedAlert.classList.remove('hidden');
   }
   document.getElementById('noticeText').textContent = state.settings.notice;
@@ -935,12 +1062,12 @@ function renderUserBar() {
   const greeting = document.getElementById('userGreeting');
   const btn = document.getElementById('userActionBtn');
   if (user) {
-    const zTag = user.zone ? `[${escapeHtml(user.zone)}] ` : '';
-    greeting.innerHTML = `<span class="font-bold text-emerald-800">${escapeHtml(user.name)}</span>님 환영합니다! <span class="block text-xs text-stone-500 truncate">📍 ${zTag}${escapeHtml(user.address)}</span>`;
-    btn.textContent = '정보 수정';
+    const zTag = user.zone ? `<span class="inline-block bg-emerald-100 text-emerald-900 font-bold px-1.5 py-0.5 rounded-md mr-1 text-[10px]">${escapeHtml(formatZoneLabel(user.zone))}</span>` : '';
+    greeting.innerHTML = `<span class="font-extrabold text-stone-900">${escapeHtml(user.name)}</span>님 · Welcome! <span class="block text-xs text-stone-500 truncate mt-0.5">${zTag}${escapeHtml(user.address)}</span>`;
+    btn.textContent = '수정 · Edit';
   } else {
-    greeting.innerHTML = `<span class="font-semibold text-stone-700">간편 등록</span>하시면 다음부터 지역·주소 입력 없이 바로 주문!`;
-    btn.textContent = '등록 / 로그인';
+    greeting.innerHTML = `<span class="font-bold text-stone-800">간편 등록 · Quick Register</span> <span class="block text-[11px] text-stone-500">한 번 등록하면 자동 로그인 · Auto-login next time</span>`;
+    btn.textContent = '로그인 · Login';
   }
   renderProfileTab();
 }
@@ -950,8 +1077,8 @@ function switchCustomerTab(tab) {
     document.getElementById('csec-' + t).classList.toggle('hidden', t !== tab);
     const btn = document.getElementById('ctab-' + t);
     btn.className = t === tab
-      ? 'ctab py-2 text-sm font-bold rounded-lg bg-white text-emerald-800 shadow-sm transition'
-      : 'ctab py-2 text-sm font-semibold rounded-lg text-stone-600 transition';
+      ? 'ctab py-2 text-xs sm:text-sm font-bold rounded-xl bg-white text-emerald-900 shadow-sm transition'
+      : 'ctab py-2 text-xs sm:text-sm font-semibold rounded-xl text-stone-600 transition';
   });
   if (tab === 'myorders') renderMyOrders();
   if (tab === 'profile') renderProfileTab();
@@ -962,8 +1089,8 @@ function toggleAuthMode(mode) {
   const isReg = mode === 'register';
   document.getElementById('registerForm').classList.toggle('hidden', !isReg);
   document.getElementById('loginForm').classList.toggle('hidden', isReg);
-  document.getElementById('authTabReg').className = isReg ? 'flex-1 py-2 text-sm font-bold rounded-lg bg-emerald-700 text-white' : 'flex-1 py-2 text-sm font-semibold rounded-lg bg-stone-100 text-stone-600';
-  document.getElementById('authTabLogin').className = !isReg ? 'flex-1 py-2 text-sm font-bold rounded-lg bg-emerald-700 text-white' : 'flex-1 py-2 text-sm font-semibold rounded-lg bg-stone-100 text-stone-600';
+  document.getElementById('authTabReg').className = isReg ? 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-emerald-800 text-white shadow-xs transition' : 'flex-1 py-2.5 text-xs sm:text-sm font-semibold rounded-lg text-stone-600 transition';
+  document.getElementById('authTabLogin').className = !isReg ? 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-emerald-800 text-white shadow-xs transition' : 'flex-1 py-2.5 text-xs sm:text-sm font-semibold rounded-lg text-stone-600 transition';
 }
 
 function renderProfileTab() {
@@ -984,9 +1111,13 @@ function renderCategories() {
   const cats = ['전체', ...(state.settings.categories || DEFAULT_CATEGORIES)];
   if (!cats.includes(selectedCategory)) selectedCategory = '전체';
   document.getElementById('categoryBar').innerHTML = cats.map(c => `
-    <button onclick="selectCategory('${escapeAttr(c)}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
-      selectedCategory === c ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50'
-    }">${escapeHtml(c)}</button>
+    <button onclick="selectCategory('${escapeAttr(c)}')" class="shrink-0 px-3.5 py-2 rounded-full text-xs font-bold transition active:scale-95 flex items-center gap-1 ${
+      selectedCategory === c
+        ? 'bg-emerald-900 text-white shadow-md shadow-emerald-900/15'
+        : 'bg-white text-stone-600 border border-stone-200/80 hover:border-emerald-300'
+    }">
+      <span>${getCategoryIcon(c)}</span><span>${escapeHtml(formatCategoryLabel(c))}</span>
+    </button>
   `).join('');
 }
 
@@ -995,14 +1126,14 @@ function populateAllCategorySelects() {
   const invFilter = document.getElementById('invCatFilter');
   if (invFilter) {
     const prev = invFilter.value;
-    invFilter.innerHTML = `<option value="전체">전체 카테고리</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    invFilter.innerHTML = `<option value="전체">전체 카테고리 · All Categories</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(formatCategoryLabel(c))}</option>`).join('');
     if (prev && (prev === '전체' || cats.includes(prev))) invFilter.value = prev;
   }
   ['pmCategory', 'bulkCategory'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     const prev = el.value;
-    el.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    el.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(formatCategoryLabel(c))}</option>`).join('');
     if (prev && cats.includes(prev)) el.value = prev;
   });
 }
@@ -1017,7 +1148,7 @@ function renderShop() {
   const q = (document.getElementById('shopSearch').value || '').trim().toLowerCase();
   const list = document.getElementById('productList');
   if (!state.products.length) {
-    list.innerHTML = `<div class="col-span-full bg-white rounded-xl p-8 text-center text-sm text-stone-400">등록된 판매 품목이 없습니다.<br/><span class="text-xs">판매자 관리에서 품목을 등록하거나 기본 114종을 불러와 주세요.</span></div>`;
+    list.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-sm text-stone-400">등록된 판매 품목이 없습니다. · No products available.</div>`;
     return;
   }
   const filtered = state.products.filter(p => {
@@ -1027,7 +1158,7 @@ function renderShop() {
   });
 
   if (!filtered.length) {
-    list.innerHTML = `<div class="col-span-full bg-white rounded-xl p-8 text-center text-sm text-stone-400">검색된 품목이 없습니다.</div>`;
+    list.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-sm text-stone-400">검색된 품목이 없습니다. · No matching items found.</div>`;
     return;
   }
 
@@ -1035,54 +1166,70 @@ function renderShop() {
     const qty = cart[p.id] || 0;
     const isOut = p.soldOut || (p.stockType === 'limited' && p.stock <= 0);
     const disabled = isOut || !state.settings.isOpen;
+    const icon = getCategoryIcon(p.category);
     const stockBadge = isOut
-      ? `<span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-full">품절</span>`
+      ? `<span class="text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200/70 px-1.5 py-0.5 rounded-full shrink-0">품절·Out</span>`
       : (p.stockType === 'limited'
-        ? `<span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-full">한정 ${p.stock}개</span>`
-        : `<span class="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full">가능</span>`);
+        ? `<span class="text-[10px] font-bold text-amber-800 bg-amber-100/90 px-1.5 py-0.5 rounded-full shrink-0">한정 ${p.stock} left</span>`
+        : `<span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full shrink-0">가능·In</span>`);
 
     return `
-      <div class="bg-white border ${qty > 0 ? 'border-emerald-500 ring-1 ring-emerald-500 bg-emerald-50/20' : 'border-stone-200'} rounded-xl p-3 flex flex-col justify-between shadow-sm ${isOut ? 'opacity-55' : ''}">
+      <div class="farm-card bg-white border ${qty > 0 ? 'border-emerald-600 ring-2 ring-emerald-500/20 bg-emerald-50/15' : 'border-stone-200/80'} rounded-2xl p-3 flex flex-col justify-between shadow-[0_2px_12px_rgba(0,0,0,0.03)] ${isOut ? 'opacity-55 grayscale-[30%]' : ''}">
         <div>
-          <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="text-[10px] font-semibold text-stone-400 truncate">${escapeHtml(p.category)}</span>
+          <div class="flex items-center justify-between gap-1 mb-1.5">
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded-full truncate">
+              <span>${icon}</span><span>${escapeHtml(p.category)}</span>
+            </span>
             ${stockBadge}
           </div>
-          <p class="font-bold text-sm text-stone-900 leading-snug line-clamp-2">${escapeHtml(p.name)}</p>
-          ${p.en ? `<p class="text-[10px] text-stone-400 truncate mt-0.5">${escapeHtml(p.en)}</p>` : ''}
+          <p class="font-extrabold text-[14px] text-stone-900 leading-snug line-clamp-2">${escapeHtml(p.name)}</p>
+          ${p.en ? `<p class="text-[11px] font-medium text-emerald-800/80 leading-tight line-clamp-2 mt-0.5">${escapeHtml(p.en)}</p>` : ''}
         </div>
         <div class="mt-2.5 pt-2 border-t border-stone-100">
-          <p class="text-sm font-extrabold text-emerald-800 mb-2">
-            ${Number(p.price || 0).toLocaleString()} ৳
-            <span class="text-[10px] font-normal text-stone-500 block truncate">/ ${escapeHtml(p.unit)}</span>
-          </p>
-          <div class="flex items-center justify-between gap-1 bg-stone-50 rounded-lg p-1 border border-stone-200/80">
-            <button onclick="changeQty('${p.id}', -1)" ${disabled || qty <= 0 ? 'disabled' : ''}
-              class="w-7 h-7 rounded-md bg-white border border-stone-200 font-bold text-stone-700 disabled:opacity-30 active:scale-95">−</button>
-            <span class="font-extrabold text-sm ${qty > 0 ? 'text-emerald-700' : 'text-stone-400'}">${qty}</span>
-            <button onclick="changeQty('${p.id}', 1)" ${disabled ? 'disabled' : ''}
-              class="w-7 h-7 rounded-md bg-emerald-700 text-white font-bold disabled:opacity-30 active:scale-95">+</button>
+          <div class="mb-2">
+            <span class="text-[15px] font-extrabold text-emerald-900">${Number(p.price || 0).toLocaleString()}</span>
+            <span class="text-xs font-bold text-emerald-800">৳</span>
+            <span class="text-[10px] font-medium text-stone-400 block truncate">/ ${escapeHtml(p.unit)}</span>
           </div>
+          ${qty === 0 ? `
+            <button onclick="changeQty('${p.id}', 1, this)" ${disabled ? 'disabled' : ''}
+              class="w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-800 hover:text-white text-emerald-900 border border-emerald-200/80 text-xs font-extrabold transition active:scale-95 disabled:opacity-40">
+              + 담기 · Add
+            </button>
+          ` : `
+            <div class="flex items-center justify-between gap-1 bg-emerald-900 text-white rounded-xl p-1 shadow-sm">
+              <button onclick="changeQty('${p.id}', -1, this)" ${disabled ? 'disabled' : ''}
+                class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 font-bold text-white transition active:scale-90">−</button>
+              <span class="font-extrabold text-sm">${qty}</span>
+              <button onclick="changeQty('${p.id}', 1, this)" ${disabled ? 'disabled' : ''}
+                class="w-7 h-7 rounded-lg bg-white text-emerald-900 font-extrabold transition active:scale-90">+</button>
+            </div>
+          `}
         </div>
       </div>
     `;
   }).join('');
 }
 
-function changeQty(id, delta) {
-  if (!state.settings.isOpen) return showToast('현재 주문이 마감되었습니다.');
+function changeQty(id, delta, btnEl) {
+  if (!state.settings.isOpen) return showToast('현재 주문이 마감되었습니다. / Orders are closed.');
   const p = state.products.find(x => x.id === id);
   if (!p) return;
   const cur = cart[id] || 0;
   const next = cur + delta;
   if (next < 0) return;
   if (p.stockType === 'limited' && next > p.stock) {
-    return showToast(`남은 수량은 최대 ${p.stock}개입니다.`);
+    return showToast(`남은 수량은 최대 ${p.stock}개입니다. / Only ${p.stock} left in stock.`);
   }
+
   if (next === 0) delete cart[id];
   else cart[id] = next;
-  renderShop();
+
   updateCartBar();
+  if (delta > 0 && btnEl) {
+    triggerFlyToCart(btnEl, getCategoryIcon(p.category));
+  }
+  renderShop();
 }
 
 function clearCart() {
@@ -1119,7 +1266,8 @@ function openCheckoutModal() {
     if (!p) return '';
     const sub = Number(p.price || 0) * qty;
     total += sub;
-    return `<div class="flex justify-between"><span>${escapeHtml(p.name)} × <strong>${qty}</strong></span><span class="font-semibold">${sub.toLocaleString()} ৳</span></div>`;
+    const enLabel = p.en ? ` <span class="text-xs text-stone-400">(${escapeHtml(p.en)})</span>` : '';
+    return `<div class="flex justify-between gap-2"><span>${escapeHtml(p.name)}${enLabel} × <strong>${qty}</strong></span><span class="font-semibold shrink-0">${sub.toLocaleString()} ৳</span></div>`;
   }).join('');
   document.getElementById('checkoutTotal').textContent = total.toLocaleString() + ' ৳';
 
@@ -1145,8 +1293,8 @@ function onDeliveryTypeChange() {
   document.getElementById('checkoutAddressWrap').classList.toggle('hidden', !isDelivery);
   document.getElementById('checkoutAddress').required = isDelivery;
   document.getElementById('checkoutDateLabel').textContent = isDelivery
-    ? '📅 배달 받을 날짜 선택 (지정 요일만 선택 가능) *'
-    : '📅 직접 수령 희망 날짜 선택 *';
+    ? '📅 배달 받을 날짜 선택 · Select Delivery Date (Scheduled days only) *'
+    : '📅 직접 수령 희망 날짜 · Select Pickup Date *';
   renderCheckoutDateChoices();
 }
 
@@ -1166,16 +1314,15 @@ function renderCheckoutDateChoices() {
   }
 
   if (!dates.length) {
-    container.innerHTML = `<p class="col-span-full text-xs text-rose-600 bg-rose-50 p-2.5 rounded-lg">이 지역에 설정된 배달 요일이 없습니다. 판매자에게 문의해 주세요.</p>`;
+    container.innerHTML = `<p class="col-span-full text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl">이 지역에 설정된 배달 요일이 없습니다. · No delivery days set for this area.</p>`;
     return;
   }
 
-  // Auto-select the earliest available date
   hiddenInput.value = dates[0].full;
   container.innerHTML = dates.map((d, idx) => `
     <button type="button" onclick="selectDeliveryDate('${d.full}', this)"
-      class="date-choice-btn py-2 px-2 rounded-xl border text-xs font-bold transition ${
-        idx === 0 ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm' : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-50'
+      class="date-choice-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition active:scale-95 ${
+        idx === 0 ? 'border-emerald-700 bg-emerald-800 text-white shadow-sm' : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
       }">
       ${d.label}
     </button>
@@ -1185,76 +1332,63 @@ function renderCheckoutDateChoices() {
 function selectDeliveryDate(fullDate, btnEl) {
   document.getElementById('selectedDeliveryDate').value = fullDate;
   document.querySelectorAll('.date-choice-btn').forEach(b => {
-    b.className = 'date-choice-btn py-2 px-2 rounded-xl border text-xs font-bold transition border-stone-300 bg-white text-stone-700 hover:bg-stone-50';
+    b.className = 'date-choice-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition active:scale-95 border-stone-200 bg-white text-stone-700 hover:bg-stone-50';
   });
-  btnEl.className = 'date-choice-btn py-2 px-2 rounded-xl border text-xs font-bold transition border-emerald-600 bg-emerald-600 text-white shadow-sm';
+  btnEl.className = 'date-choice-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition active:scale-95 border-emerald-700 bg-emerald-800 text-white shadow-sm';
 }
 
 async function submitOrder(e) {
   e.preventDefault();
-  if (!state.settings.isOpen) return showToast('주문이 마감되었습니다.');
+  if (!state.settings.isOpen) return showToast('주문이 마감되었습니다. / Orders are closed.');
   const user = state.currentUser;
   if (!user) return;
-
   const deliveryDate = document.getElementById('selectedDeliveryDate').value;
-  if (!deliveryDate) return showToast('배달(수령) 날짜를 선택해 주세요.');
+  if (!deliveryDate) return showToast('배달 날짜를 선택해 주세요. / Please select a date.');
 
   const btn = document.getElementById('submitOrderBtn');
   btn.disabled = true;
-  btn.textContent = '주문 접수 중...';
+  btn.textContent = '주문 접수 중... · Submitting...';
 
   try {
     const entries = Object.entries(cart);
     const deliveryType = document.querySelector('input[name="deliveryType"]:checked').value;
     const zone = deliveryType === 'delivery' ? document.getElementById('checkoutZone').value : '직접수령';
-    const address = deliveryType === 'delivery' ? document.getElementById('checkoutAddress').value.trim() : '직접 수령';
+    const address = deliveryType === 'delivery' ? document.getElementById('checkoutAddress').value.trim() : '직접 수령 / Pickup';
     const memo = document.getElementById('checkoutMemo').value.trim();
     const orderId = 'ORD-' + Date.now().toString().slice(-6);
 
     if (useFirebase) {
-      // Atomic transaction on single meta/catalog doc + create order doc
       await db.runTransaction(async (tx) => {
         const catRef = db.collection('meta').doc('catalog');
         const catDoc = await tx.get(catRef);
         const catalogItems = (catDoc.exists && Array.isArray(catDoc.data().items)) ? [...catDoc.data().items] : [];
-
         const items = [];
         let total = 0;
         let stockChanged = false;
 
         for (const [id, qty] of entries) {
           const idx = catalogItems.findIndex(x => x.id === id);
-          if (idx < 0) throw new Error('존재하지 않는 품목이 포함되어 있습니다.');
+          if (idx < 0) throw new Error('존재하지 않는 품목입니다. / Item not found.');
           const p = catalogItems[idx];
           if (p.soldOut || (p.stockType === 'limited' && p.stock < qty)) {
-            throw new Error(`'${p.name}'의 남은 수량이 부족합니다. (현재 ${p.stock}개)`);
+            throw new Error(`'${p.name}' 재고 부족 (현재 ${p.stock}개) / Insufficient stock.`);
           }
           if (p.stockType === 'limited') {
             catalogItems[idx] = { ...p, stock: p.stock - qty };
             stockChanged = true;
           }
-          items.push({ id, name: p.name, price: Number(p.price || 0), unit: p.unit, qty });
+          items.push({ id, name: p.name, en: p.en || '', price: Number(p.price || 0), unit: p.unit, qty });
           total += Number(p.price || 0) * qty;
         }
-
         if (stockChanged) tx.update(catRef, { items: catalogItems });
-
         tx.set(db.collection('orders').doc(orderId), {
           createdAt: new Date().toLocaleString('ko-KR'),
           timestamp: Date.now(),
           userPhoneKey: user.phoneKey,
           userPhone: user.phone,
           userName: user.name,
-          zone,
-          address,
-          deliveryType,
-          deliveryDate,
-          memo,
-          items,
-          total,
-          delivered: false,
-          paid: false,
-          cancelled: false
+          zone, address, deliveryType, deliveryDate, memo, items, total,
+          delivered: false, paid: false, cancelled: false
         });
       });
     } else {
@@ -1263,22 +1397,18 @@ async function submitOrder(e) {
       for (const [id, qty] of entries) {
         const p = state.products.find(x => x.id === id);
         if (!p || p.soldOut || (p.stockType === 'limited' && p.stock < qty)) {
-          throw new Error(`'${p ? p.name : '품목'}'의 재고가 부족합니다.`);
+          throw new Error(`'${p ? p.name : '품목'}' 재고 부족 / Insufficient stock.`);
         }
       }
       for (const [id, qty] of entries) {
         const p = state.products.find(x => x.id === id);
         if (p.stockType === 'limited') p.stock -= qty;
-        items.push({ id: p.id, name: p.name, price: Number(p.price || 0), unit: p.unit, qty });
+        items.push({ id: p.id, name: p.name, en: p.en || '', price: Number(p.price || 0), unit: p.unit, qty });
         total += Number(p.price || 0) * qty;
       }
       state.adminOrders.unshift({
-        id: orderId,
-        createdAt: new Date().toLocaleString('ko-KR'),
-        timestamp: Date.now(),
-        userPhoneKey: user.phoneKey,
-        userPhone: user.phone,
-        userName: user.name,
+        id: orderId, createdAt: new Date().toLocaleString('ko-KR'), timestamp: Date.now(),
+        userPhoneKey: user.phoneKey, userPhone: user.phone, userName: user.name,
         zone, address, deliveryType, deliveryDate, memo, items, total,
         delivered: false, paid: false, cancelled: false
       });
@@ -1290,13 +1420,13 @@ async function submitOrder(e) {
     closeModal('checkoutModal');
     renderShop();
     updateCartBar();
-    showToast('주문이 정상적으로 접수되었습니다! 🎉');
+    showToast('주문이 정상적으로 접수되었습니다! 🎉 / Order placed successfully!');
     switchCustomerTab('myorders');
   } catch (err) {
-    showToast(err.message || '주문 처리 중 오류가 발생했습니다.');
+    showToast(err.message || '오류가 발생했습니다. / Error occurred.');
   } finally {
     btn.disabled = false;
-    btn.textContent = '주문 완료하기';
+    btn.textContent = '주문 완료하기 · Place Order';
   }
 }
 
@@ -1304,46 +1434,46 @@ function renderMyOrders() {
   const container = document.getElementById('myOrdersContainer');
   if (!state.currentUser) {
     container.innerHTML = `
-      <div class="bg-white rounded-2xl border border-stone-200 p-6 text-center">
-        <p class="text-sm font-bold text-stone-700">🔒 본인 주문만 안전하게 조회할 수 있습니다.</p>
-        <p class="text-xs text-stone-500 mt-1 mb-4">전화번호와 4자리 비밀번호로 로그인해 주세요.</p>
-        <button onclick="switchCustomerTab('profile')" class="bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl">로그인 / 등록하기</button>
+      <div class="bg-white rounded-3xl border border-stone-200/80 p-7 text-center shadow-xs">
+        <p class="text-sm font-bold text-stone-800">🔒 본인 주문만 안전하게 조회할 수 있습니다.<br/><span class="text-xs font-semibold text-stone-500">Private — Only your own orders are shown.</span></p>
+        <p class="text-xs text-stone-500 mt-2 mb-4">전화번호와 4자리 비밀번호로 로그인해 주세요. / Please login with your phone & PIN.</p>
+        <button onclick="switchCustomerTab('profile')" class="bg-emerald-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl">로그인 / 등록 · Login</button>
       </div>`;
     return;
   }
   const mine = state.myOrders;
   if (!mine.length) {
-    container.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-400">아직 주문 내역이 없습니다.</div>`;
+    container.innerHTML = `<div class="bg-white rounded-3xl border border-stone-200/80 p-8 text-center text-sm text-stone-400">아직 주문 내역이 없습니다. · No orders yet.</div>`;
     return;
   }
   container.innerHTML = mine.map(o => `
-    <div class="bg-white rounded-2xl border ${o.cancelled ? 'border-stone-200 opacity-60' : 'border-emerald-200'} p-4 shadow-sm">
-      <div class="flex items-center justify-between border-b border-stone-100 pb-2 mb-2.5">
+    <div class="bg-white rounded-2xl border ${o.cancelled ? 'border-stone-200 opacity-60' : 'border-emerald-200'} p-4 shadow-xs">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-2.5 mb-2.5 gap-2">
         <div>
-          <span class="text-xs font-bold ${o.cancelled ? 'text-rose-600' : 'text-emerald-700'}">${o.cancelled ? '❌ 취소된 주문' : '✅ 주문 접수 완료'}</span>
+          <span class="text-xs font-bold ${o.cancelled ? 'text-rose-600' : 'text-emerald-700'}">${o.cancelled ? '❌ 취소됨 · Cancelled' : '✅ 접수 완료 · Confirmed'}</span>
           <p class="text-[11px] text-stone-400">${o.createdAt} · ${o.id}</p>
         </div>
-        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800">
-          📅 ${escapeHtml(o.deliveryDate || '날짜미지정')}
+        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200/60 shrink-0">
+          📅 ${escapeHtml(o.deliveryDate || '-')}
         </span>
       </div>
       <p class="text-xs text-stone-600 mb-2">
-        ${o.deliveryType === 'delivery' ? `🚚 <strong>[${escapeHtml(o.zone || '')}]</strong> ${escapeHtml(o.address)}` : '🛍️ 직접 수령'}
+        ${o.deliveryType === 'delivery' ? `🚚 <strong>[${escapeHtml(formatZoneLabel(o.zone || ''))}]</strong> ${escapeHtml(o.address)}` : '🛍️ 직접 수령 · Pickup'}
       </p>
-      <div class="space-y-1 text-sm mb-3 bg-stone-50 p-2.5 rounded-xl">
-        ${(o.items || []).map(it => `<div class="flex justify-between"><span>${escapeHtml(it.name)} × <strong>${it.qty}</strong></span><span class="text-stone-600">${(it.price * it.qty).toLocaleString()} ৳</span></div>`).join('')}
+      <div class="space-y-1 text-sm mb-3 bg-stone-50 p-3 rounded-xl">
+        ${(o.items || []).map(it => `<div class="flex justify-between gap-2"><span>${escapeHtml(it.name)}${it.en ? ` <span class="text-xs text-stone-400">(${escapeHtml(it.en)})</span>` : ''} × <strong>${it.qty}</strong></span><span class="text-stone-600 shrink-0">${(it.price * it.qty).toLocaleString()} ৳</span></div>`).join('')}
       </div>
-      ${o.memo ? `<p class="text-xs bg-amber-50 p-2 rounded-lg text-amber-900 mb-2">📝 ${escapeHtml(o.memo)}</p>` : ''}
+      ${o.memo ? `<p class="text-xs bg-amber-50 p-2.5 rounded-xl text-amber-900 mb-2">📝 ${escapeHtml(o.memo)}</p>` : ''}
       <div class="flex items-center justify-between pt-2 border-t border-stone-100">
-        <span class="font-extrabold text-emerald-800">예상 합계: ${Number(o.total || 0).toLocaleString()} ৳</span>
-        ${!o.cancelled && state.settings.isOpen ? `<button onclick="cancelOrder('${o.id}', false)" class="text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg font-bold">주문 취소</button>` : ''}
+        <span class="font-extrabold text-emerald-900">합계 · Total: ${Number(o.total || 0).toLocaleString()} ৳</span>
+        ${!o.cancelled && state.settings.isOpen ? `<button onclick="cancelOrder('${o.id}', false)" class="text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl font-bold">취소 · Cancel</button>` : ''}
       </div>
     </div>
   `).join('');
 }
 
 async function cancelOrder(orderId, isAdmin) {
-  if (!confirm(isAdmin ? '관리자 권한으로 이 주문을 취소하시겠습니까?' : '이 주문을 취소하시겠습니까?')) return;
+  if (!confirm(isAdmin ? '이 주문을 취소하시겠습니까? / Cancel this order?' : '이 주문을 취소하시겠습니까? / Cancel your order?')) return;
   const list = isAdmin ? state.adminOrders : state.myOrders;
   const o = list.find(x => x.id === orderId);
   if (!o || o.cancelled) return;
@@ -1380,7 +1510,7 @@ async function cancelOrder(orderId, isAdmin) {
     renderShop();
     if (isAdmin) renderAdminAll();
   }
-  showToast('주문이 취소되었습니다.');
+  showToast('주문이 취소되었습니다. / Order cancelled.');
 }
 
 // ==================== ADMIN VIEW ====================
@@ -1393,9 +1523,7 @@ function openAdminGate() {
 function verifyAdminPin(e) {
   e.preventDefault();
   const val = document.getElementById('adminPinInput').value.trim();
-  if (val !== state.settings.adminPin) {
-    return showToast('비밀번호가 일치하지 않습니다.');
-  }
+  if (val !== state.settings.adminPin) return showToast('비밀번호가 일치하지 않습니다. / Incorrect PIN.');
   closeModal('adminPinModal');
   isAdminActive = true;
   document.getElementById('customerView').classList.add('hidden');
@@ -1419,11 +1547,11 @@ function exitAdmin() {
 function renderAdminHeaderControls() {
   const btn = document.getElementById('toggleOrderOpenBtn');
   if (state.settings.isOpen) {
-    btn.textContent = '🟢 주문 접수중 (클릭시 마감)';
-    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white';
+    btn.textContent = '🟢 접수중 · Open (Click to Close)';
+    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white transition';
   } else {
-    btn.textContent = '🔴 주문 마감됨 (클릭시 오픈)';
-    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-600 text-white';
+    btn.textContent = '🔴 마감됨 · Closed (Click to Open)';
+    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-600 text-white transition';
   }
   document.getElementById('adminNoticeInput').value = state.settings.notice;
 }
@@ -1471,13 +1599,13 @@ async function saveCatalogToDb(newProducts) {
 
 async function toggleOrderOpen() {
   await updateSettingsField({ isOpen: !state.settings.isOpen });
-  showToast(state.settings.isOpen ? '주문이 오픈되었습니다.' : '주문이 마감되었습니다.');
+  showToast(state.settings.isOpen ? '주문이 오픈되었습니다. / Orders Open.' : '주문이 마감되었습니다. / Orders Closed.');
 }
 
 async function saveNotice() {
   const notice = document.getElementById('adminNoticeInput').value.trim();
   await updateSettingsField({ notice });
-  showToast('공지사항이 저장되었습니다.');
+  showToast('공지사항이 저장되었습니다. / Notice saved.');
 }
 
 function switchAdminTab(tab) {
@@ -1485,8 +1613,8 @@ function switchAdminTab(tab) {
     document.getElementById('asec-' + t).classList.toggle('hidden', t !== tab);
     const btn = document.getElementById('atab-' + t);
     btn.className = t === tab
-      ? 'atab py-2 text-xs sm:text-sm font-bold rounded-lg bg-white text-emerald-800 shadow-sm'
-      : 'atab py-2 text-xs sm:text-sm font-semibold rounded-lg text-stone-600';
+      ? 'atab py-2 text-[11px] sm:text-sm font-bold rounded-xl bg-white text-emerald-900 shadow-sm'
+      : 'atab py-2 text-[11px] sm:text-sm font-semibold rounded-xl text-stone-600';
   });
   if (tab === 'summary') { populateAdminOrderFilters(); renderAdminSummary(); }
   if (tab === 'orders') { populateAdminOrderFilters(); renderAdminOrders(); }
@@ -1504,7 +1632,7 @@ function populateAdminOrderFilters() {
     const el = document.getElementById(id);
     if (!el) return;
     const prev = el.value;
-    el.innerHTML = `<option value="전체">📅 전체 배달일</option>` + dates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+    el.innerHTML = `<option value="전체">📅 전체 날짜 · All Dates</option>` + dates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
     if (prev && (prev === '전체' || dates.includes(prev))) el.value = prev;
   });
 
@@ -1512,7 +1640,7 @@ function populateAdminOrderFilters() {
     const el = document.getElementById(id);
     if (!el) return;
     const prev = el.value;
-    el.innerHTML = `<option value="전체">📍 전체 지역</option>` + zones.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
+    el.innerHTML = `<option value="전체">📍 전체 지역 · All Areas</option>` + zones.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(formatZoneLabel(z))}</option>`).join('');
     if (prev && (prev === '전체' || zones.includes(prev))) el.value = prev;
   });
 }
@@ -1532,34 +1660,34 @@ function renderAdminSummary() {
   activeOrders.forEach(o => {
     grandTotal += Number(o.total || 0);
     (o.items || []).forEach(it => {
-      if (!map[it.name]) map[it.name] = { name: it.name, unit: it.unit, qty: 0, amount: 0 };
+      if (!map[it.name]) map[it.name] = { name: it.name, en: it.en || '', unit: it.unit, qty: 0, amount: 0 };
       map[it.name].qty += it.qty;
       map[it.name].amount += Number(it.price || 0) * it.qty;
     });
   });
   const rows = Object.values(map).sort((a, b) => b.qty - a.qty);
-  document.getElementById('summaryMeta').textContent = `유효 주문 ${activeOrders.length}건 · 총 예상 매출 ${grandTotal.toLocaleString()} ৳`;
+  document.getElementById('summaryMeta').textContent = `유효 주문 ${activeOrders.length}건 (Orders) · 총 예상 매출 ${grandTotal.toLocaleString()} ৳`;
   const container = document.getElementById('adminSummaryTable');
   if (!rows.length) {
-    container.innerHTML = `<p class="text-center text-sm text-stone-400 py-8">해당 조건의 접수된 주문이 없습니다.</p>`;
+    container.innerHTML = `<p class="text-center text-sm text-stone-400 py-8">접수된 주문이 없습니다. · No orders yet.</p>`;
     return;
   }
   container.innerHTML = `
     <table class="w-full text-sm border-collapse">
       <thead>
         <tr class="border-b-2 border-stone-200 text-left text-xs text-stone-500">
-          <th class="py-2">품목명</th>
-          <th class="py-2">단위</th>
-          <th class="py-2 text-right">총 수량</th>
-          <th class="py-2 text-right">예상 금액</th>
+          <th class="py-2">품목명 · Item</th>
+          <th class="py-2">단위 · Unit</th>
+          <th class="py-2 text-right">수량 · Qty</th>
+          <th class="py-2 text-right">금액 · Amt</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-stone-100">
         ${rows.map(r => `
           <tr>
-            <td class="py-2.5 font-bold text-stone-800">${escapeHtml(r.name)}</td>
+            <td class="py-2.5 font-bold text-stone-800">${escapeHtml(r.name)}${r.en ? `<span class="block text-[11px] font-normal text-stone-400">${escapeHtml(r.en)}</span>` : ''}</td>
             <td class="py-2.5 text-xs text-stone-500">${escapeHtml(r.unit)}</td>
-            <td class="py-2.5 text-right font-extrabold text-emerald-700 text-base">${r.qty}</td>
+            <td class="py-2.5 text-right font-extrabold text-emerald-800 text-base">${r.qty}</td>
             <td class="py-2.5 text-right text-stone-600">${r.amount.toLocaleString()} ৳</td>
           </tr>
         `).join('')}
@@ -1574,18 +1702,19 @@ function copySummaryText() {
   const zVal = document.getElementById('summaryZoneFilter')?.value || '전체';
   const map = {};
   activeOrders.forEach(o => (o.items || []).forEach(it => {
-    map[it.name] = (map[it.name] || 0) + it.qty;
+    const key = it.en ? `${it.name} (${it.en})` : it.name;
+    map[key] = (map[key] || 0) + it.qty;
   }));
-  const lines = [`[묵따가차 농장 품목별 총합계 | 날짜: ${dVal} | 지역: ${zVal}]`, ...Object.entries(map).map(([k, v]) => `- ${k}: ${v}`)];
-  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('합계 목록이 복사되었습니다!'));
+  const lines = [`[묵따가차 농장 품목별 총합계 | Date: ${dVal} | Area: ${zVal}]`, ...Object.entries(map).map(([k, v]) => `- ${k}: ${v}`)];
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('복사되었습니다! / Copied!'));
 }
 
 function setOrderFilter(f) {
   orderFilter = f;
   ['all', 'delivery', 'pickup'].forEach(k => {
     document.getElementById('ofilt-' + k).className = k === f
-      ? 'ofilt text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 text-white'
-      : 'ofilt text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 text-stone-600';
+      ? 'ofilt text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-800 text-white'
+      : 'ofilt text-xs font-semibold px-3 py-1.5 rounded-xl bg-stone-100 text-stone-600';
   });
   renderAdminOrders();
 }
@@ -1594,18 +1723,17 @@ function renderAdminOrders() {
   const container = document.getElementById('adminOrderList');
   const dVal = document.getElementById('orderDateFilter')?.value || '전체';
   const zVal = document.getElementById('orderZoneFilter')?.value || '전체';
-
   let list = state.adminOrders.filter(o => !o.cancelled
     && (dVal === '전체' || o.deliveryDate === dVal)
     && (zVal === '전체' || o.zone === zVal));
   if (orderFilter !== 'all') list = list.filter(o => o.deliveryType === orderFilter);
 
   if (!list.length) {
-    container.innerHTML = `<div class="bg-white rounded-xl p-8 text-center text-sm text-stone-400">해당하는 주문이 없습니다.</div>`;
+    container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-stone-400">해당하는 주문이 없습니다. · No orders found.</div>`;
     return;
   }
   container.innerHTML = list.map(o => `
-    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+    <div class="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-xs">
       <div class="flex flex-wrap items-start justify-between gap-2 border-b border-stone-100 pb-2.5 mb-2.5">
         <div>
           <div class="flex items-center gap-1.5 flex-wrap">
@@ -1613,32 +1741,32 @@ function renderAdminOrders() {
             <span class="text-xs text-stone-500">${escapeHtml(o.userPhone)}</span>
             <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">📅 ${escapeHtml(o.deliveryDate || '-')}</span>
             <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${o.deliveryType === 'delivery' ? 'bg-blue-50 text-blue-700' : 'bg-stone-100 text-stone-700'}">
-              ${o.deliveryType === 'delivery' ? `🚚 ${escapeHtml(o.zone || '배달')}` : '🛍️ 직접수령'}
+              ${o.deliveryType === 'delivery' ? `🚚 ${escapeHtml(formatZoneLabel(o.zone || '배달'))}` : '🛍️ 직접수령 · Pickup'}
             </span>
           </div>
           <p class="text-xs text-stone-600 mt-1">📍 ${escapeHtml(o.address)}</p>
           ${o.memo ? `<p class="text-xs text-amber-800 bg-amber-50 inline-block px-2 py-0.5 rounded mt-1">📝 ${escapeHtml(o.memo)}</p>` : ''}
         </div>
         <div class="text-right">
-          <p class="font-extrabold text-emerald-800 text-base">${Number(o.total || 0).toLocaleString()} ৳</p>
+          <p class="font-extrabold text-emerald-900 text-base">${Number(o.total || 0).toLocaleString()} ৳</p>
           <p class="text-[11px] text-stone-400">${o.createdAt}</p>
         </div>
       </div>
       <div class="text-sm space-y-1 mb-3 bg-stone-50 p-2.5 rounded-xl">
-        ${(o.items || []).map(it => `<div class="flex justify-between"><span>${escapeHtml(it.name)} × <strong>${it.qty}</strong></span><span class="text-stone-500">${(it.price * it.qty).toLocaleString()} ৳</span></div>`).join('')}
+        ${(o.items || []).map(it => `<div class="flex justify-between gap-2"><span>${escapeHtml(it.name)}${it.en ? ` <span class="text-xs text-stone-400">(${escapeHtml(it.en)})</span>` : ''} × <strong>${it.qty}</strong></span><span class="text-stone-500 shrink-0">${(it.price * it.qty).toLocaleString()} ৳</span></div>`).join('')}
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 no-print">
         <div class="flex gap-3">
           <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer">
-            <input type="checkbox" ${o.delivered ? 'checked' : ''} onchange="toggleOrderFlag('${o.id}', 'delivered', this.checked)" class="w-4 h-4 accent-emerald-700" />
-            배달/전달 완료
+            <input type="checkbox" ${o.delivered ? 'checked' : ''} onchange="toggleOrderFlag('${o.id}', 'delivered', this.checked)" class="w-4 h-4 accent-emerald-800" />
+            배달완료 · Delivered
           </label>
           <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer">
-            <input type="checkbox" ${o.paid ? 'checked' : ''} onchange="toggleOrderFlag('${o.id}', 'paid', this.checked)" class="w-4 h-4 accent-emerald-700" />
-            수금 완료
+            <input type="checkbox" ${o.paid ? 'checked' : ''} onchange="toggleOrderFlag('${o.id}', 'paid', this.checked)" class="w-4 h-4 accent-emerald-800" />
+            수금완료 · Paid
           </label>
         </div>
-        <button onclick="cancelOrder('${o.id}', true)" class="text-xs text-rose-500 hover:underline">주문 취소</button>
+        <button onclick="cancelOrder('${o.id}', true)" class="text-xs text-rose-500 hover:underline">취소 · Cancel</button>
       </div>
     </div>
   `).join('');
@@ -1655,13 +1783,13 @@ async function toggleOrderFlag(id, field, val) {
 
 function downloadCSV() {
   const active = state.adminOrders.filter(o => !o.cancelled);
-  if (!active.length) return showToast('다운로드할 주문이 없습니다.');
-  const headers = ['주문번호', '주문시각', '배달희망일', '지역', '주문자', '전화번호', '수령방식', '상세주소', '주문품목', '총예상금액(৳)', '메모', '배달완료', '수금완료'];
+  if (!active.length) return showToast('다운로드할 주문이 없습니다. / No orders to export.');
+  const headers = ['주문번호/ID', '주문시각/Time', '배달희망일/Date', '지역/Area', '주문자/Name', '전화번호/Phone', '수령방식/Type', '상세주소/Address', '주문품목/Items', '총예상금액(৳)/Total', '메모/Note', '배달완료/Delivered', '수금완료/Paid'];
   const rows = active.map(o => [
-    o.id, o.createdAt, o.deliveryDate || '', o.zone || '', o.userName, o.userPhone,
-    o.deliveryType === 'delivery' ? '배달' : '직접수령',
+    o.id, o.createdAt, o.deliveryDate || '', formatZoneLabel(o.zone || ''), o.userName, o.userPhone,
+    o.deliveryType === 'delivery' ? '배달/Delivery' : '직접수령/Pickup',
     o.address,
-    (o.items || []).map(i => `${i.name}(${i.qty})`).join(' / '),
+    (o.items || []).map(i => `${i.name}${i.en ? '('+i.en+')' : ''} x${i.qty}`).join(' / '),
     o.total, o.memo || '', o.delivered ? 'Y' : 'N', o.paid ? 'Y' : 'N'
   ].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','));
   const csv = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
@@ -1676,9 +1804,9 @@ function downloadCSV() {
 function renderAdminCategoryChips() {
   const cats = state.settings.categories || [];
   document.getElementById('adminCategoryChips').innerHTML = cats.map(c => `
-    <span class="inline-flex items-center gap-1.5 bg-stone-100 border border-stone-200 text-stone-800 text-xs font-bold px-2.5 py-1.5 rounded-full">
-      ${escapeHtml(c)}
-      <button onclick="deleteCategory('${escapeAttr(c)}')" class="text-stone-400 hover:text-rose-600 font-extrabold leading-none">✕</button>
+    <span class="inline-flex items-center gap-1.5 bg-stone-100 border border-stone-200 text-stone-800 text-xs font-bold px-3 py-1.5 rounded-full">
+      <span>${getCategoryIcon(c)}</span><span>${escapeHtml(formatCategoryLabel(c))}</span>
+      <button onclick="deleteCategory('${escapeAttr(c)}')" class="text-stone-400 hover:text-rose-600 font-extrabold leading-none ml-0.5">✕</button>
     </span>
   `).join('');
 }
@@ -1692,7 +1820,7 @@ async function addCategory() {
   cats.push(val);
   inp.value = '';
   await updateSettingsField({ categories: cats });
-  showToast(`'${val}' 종류가 추가되었습니다.`);
+  showToast(`'${val}' 추가됨 / Added.`);
 }
 
 async function deleteCategory(catName) {
@@ -1700,18 +1828,16 @@ async function deleteCategory(catName) {
   if (cats.length <= 1) return showToast('최소 1개의 종류는 남겨두어야 합니다.');
   const countUsing = state.products.filter(p => p.category === catName).length;
   const msg = countUsing > 0
-    ? `'${catName}' 종류를 삭제하시겠습니까? 이 종류에 속한 ${countUsing}개 품목은 첫 번째 종류로 이동됩니다.`
+    ? `'${catName}' 종류를 삭제하시겠습니까? 이 종류의 ${countUsing}개 품목은 이동됩니다.`
     : `'${catName}' 종류를 삭제하시겠습니까?`;
   if (!confirm(msg)) return;
-
   const nextCats = cats.filter(c => c !== catName);
   await updateSettingsField({ categories: nextCats });
   if (countUsing > 0) {
     const fallback = nextCats.includes('기타') ? '기타' : nextCats[0];
-    const updated = state.products.map(p => p.category === catName ? { ...p, category: fallback } : p);
-    await saveCatalogToDb(updated);
+    await saveCatalogToDb(state.products.map(p => p.category === catName ? { ...p, category: fallback } : p));
   }
-  showToast(`'${catName}' 종류가 삭제되었습니다.`);
+  showToast(`'${catName}' 삭제됨 / Deleted.`);
 }
 
 // ==================== ADMIN INVENTORY (GRID) ====================
@@ -1728,7 +1854,7 @@ function setInvQuickFilter(f) {
 function renderInventory() {
   const q = (document.getElementById('invSearch').value || '').trim().toLowerCase();
   const cat = document.getElementById('invCatFilter').value || '전체';
-  document.getElementById('invTotalCount').textContent = `총 ${state.products.length}개 품목`;
+  document.getElementById('invTotalCount').textContent = `총 ${state.products.length}개 · Total ${state.products.length}`;
 
   const list = state.products.filter(p => {
     const matchText = !q || (p.name || '').toLowerCase().includes(q) || (p.en || '').toLowerCase().includes(q);
@@ -1741,20 +1867,21 @@ function renderInventory() {
 
   const container = document.getElementById('adminInventoryList');
   if (!list.length) {
-    container.innerHTML = `<div class="col-span-full bg-white rounded-xl p-8 text-center text-sm text-stone-400">표시할 품목이 없습니다. 위 버튼으로 새 물품을 등록해 보세요.</div>`;
+    container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-sm text-stone-400">표시할 품목이 없습니다. · No products found.</div>`;
     return;
   }
 
   container.innerHTML = list.map(p => `
-    <div class="bg-white border ${p.soldOut ? 'border-rose-200 bg-rose-50/30' : 'border-stone-200'} rounded-xl p-2.5 flex flex-col justify-between gap-2 shadow-sm">
+    <div class="bg-white border ${p.soldOut ? 'border-rose-200 bg-rose-50/30' : 'border-stone-200/80'} rounded-2xl p-3 flex flex-col justify-between gap-2 shadow-xs">
       <div>
         <div class="flex items-center justify-between gap-1 mb-1">
-          <span class="text-[10px] font-semibold text-stone-400 truncate">${escapeHtml(p.category)}</span>
+          <span class="text-[10px] font-semibold text-stone-400 truncate">${getCategoryIcon(p.category)} ${escapeHtml(p.category)}</span>
           <button onclick="quickUpdateProduct('${p.id}', 'soldOut', ${!p.soldOut})" class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${p.soldOut ? 'bg-rose-600 text-white' : 'bg-emerald-50 text-emerald-700'}">
-            ${p.soldOut ? '품절중' : '판매중'}
+            ${p.soldOut ? '품절·Out' : '판매·On'}
           </button>
         </div>
         <p class="font-bold text-xs sm:text-sm leading-snug line-clamp-2 ${p.soldOut ? 'line-through text-stone-400' : 'text-stone-900'}">${escapeHtml(p.name)}</p>
+        ${p.en ? `<p class="text-[10px] text-emerald-800/75 truncate">${escapeHtml(p.en)}</p>` : ''}
         <p class="text-[10px] text-stone-400 truncate mt-0.5">${escapeHtml(p.unit)}</p>
       </div>
 
@@ -1766,14 +1893,14 @@ function renderInventory() {
         </div>
         <div class="flex items-center gap-1">
           <select onchange="quickUpdateProduct('${p.id}', 'stockType', this.value)" class="flex-1 border border-stone-200 rounded-lg px-1.5 py-1 text-[11px] bg-white">
-            <option value="unlimited" ${p.stockType === 'unlimited' ? 'selected' : ''}>충분</option>
-            <option value="limited" ${p.stockType === 'limited' ? 'selected' : ''}>한정</option>
+            <option value="unlimited" ${p.stockType === 'unlimited' ? 'selected' : ''}>충분·Unlim</option>
+            <option value="limited" ${p.stockType === 'limited' ? 'selected' : ''}>한정·Lim</option>
           </select>
           ${p.stockType === 'limited' ? `<input type="number" value="${p.stock}" onchange="quickUpdateProduct('${p.id}', 'stock', Number(this.value))" class="w-12 border border-amber-300 bg-amber-50 rounded-lg px-1 py-1 text-[11px] text-center font-bold" />` : ''}
         </div>
         <div class="grid grid-cols-2 gap-1 pt-0.5">
-          <button onclick="openProductModal('${p.id}')" class="text-[11px] font-bold py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700">수정</button>
-          <button onclick="deleteProduct('${p.id}')" class="text-[11px] font-bold py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600">삭제</button>
+          <button onclick="openProductModal('${p.id}')" class="text-[11px] font-bold py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700">수정·Edit</button>
+          <button onclick="deleteProduct('${p.id}')" class="text-[11px] font-bold py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600">삭제·Del</button>
         </div>
       </div>
     </div>
@@ -1790,7 +1917,7 @@ function openProductModal(productId) {
   if (productId) {
     const p = state.products.find(x => x.id === productId);
     if (!p) return;
-    document.getElementById('productModalTitle').textContent = '✏️ 판매 물품 수정';
+    document.getElementById('productModalTitle').textContent = '✏️ 판매 물품 수정 · Edit Product';
     document.getElementById('pmId').value = p.id;
     document.getElementById('pmCategory').value = p.category || state.settings.categories[0];
     document.getElementById('pmName').value = p.name || '';
@@ -1801,13 +1928,13 @@ function openProductModal(productId) {
     document.getElementById('pmStock').value = p.stockType === 'limited' ? p.stock : 10;
     document.getElementById('pmSoldOut').checked = !!p.soldOut;
   } else {
-    document.getElementById('productModalTitle').textContent = '➕ 새 판매 물품 직접 등록';
+    document.getElementById('productModalTitle').textContent = '➕ 새 판매 물품 등록 · Add Product';
     document.getElementById('pmId').value = '';
     document.getElementById('pmCategory').value = state.settings.categories[0] || '채소/쌈';
     document.getElementById('pmName').value = '';
     document.getElementById('pmEn').value = '';
     document.getElementById('pmPrice').value = '';
-    document.getElementById('pmUnit').value = '1봉';
+    document.getElementById('pmUnit').value = '1개/봉 (1pc/pack)';
     document.getElementById('pmStockType').value = 'unlimited';
     document.getElementById('pmStock').value = 10;
     document.getElementById('pmSoldOut').checked = false;
@@ -1834,11 +1961,10 @@ async function handleSaveProduct(e) {
   let updated;
   if (existingId) {
     updated = state.products.map(p => p.id === existingId ? { ...p, ...data } : p);
-    showToast('물품 정보가 수정되었습니다.');
+    showToast('수정되었습니다. / Updated.');
   } else {
-    const newId = 'p' + Date.now();
-    updated = [{ id: newId, ...data }, ...state.products];
-    showToast('새 물품이 등록되었습니다! 🌱');
+    updated = [{ id: 'p' + Date.now(), ...data }, ...state.products];
+    showToast('새 물품이 등록되었습니다! 🌱 / Product added!');
   }
   await saveCatalogToDb(updated);
   closeModal('productModal');
@@ -1855,13 +1981,22 @@ async function handleBulkAdd(e) {
     const parts = line.split(',').map(s => s.trim());
     const name = parts[0];
     if (!name) return;
-    const price = Number((parts[1] || '0').replace(/[^0-9]/g, '')) || 0;
-    const unit = parts[2] || '1개/봉';
-    const qtyRaw = (parts[3] || 'e').toLowerCase();
+    // Support both 4-column (ko, price, unit, qty) and 5-column (ko, en, price, unit, qty)
+    let en = '', price = 0, unit = '1개/봉 (1pc/pack)', qtyRaw = 'e';
+    if (parts.length >= 5) {
+      en = parts[1] || '';
+      price = Number((parts[2] || '0').replace(/[^0-9]/g, '')) || 0;
+      unit = parts[3] || unit;
+      qtyRaw = (parts[4] || 'e').toLowerCase();
+    } else {
+      price = Number((parts[1] || '0').replace(/[^0-9]/g, '')) || 0;
+      unit = parts[2] || unit;
+      qtyRaw = (parts[3] || 'e').toLowerCase();
+    }
     const isLim = qtyRaw !== 'e' && !isNaN(Number(qtyRaw));
     newItems.push({
       id: 'p' + Date.now() + '_' + idx,
-      category, name, en: '', price, unit,
+      category, name, en, price, unit,
       stockType: isLim ? 'limited' : 'unlimited',
       stock: isLim ? Number(qtyRaw) : 999,
       soldOut: false
@@ -1872,13 +2007,13 @@ async function handleBulkAdd(e) {
   await saveCatalogToDb([...newItems, ...state.products]);
   document.getElementById('bulkText').value = '';
   closeModal('bulkAddModal');
-  showToast(`${newItems.length}개 품목이 일괄 등록되었습니다!`);
+  showToast(`${newItems.length}개 품목 등록 완료! / ${newItems.length} items added!`);
 }
 
 async function seedDefaultProducts() {
-  if (!confirm(`기본 묵따가차 농장 품목 ${DEFAULT_PRODUCTS.length}종을 불러오시겠습니까? (현재 품목 목록이 기본 114종으로 초기화됩니다)`)) return;
+  if (!confirm(`기본 묵따가차 농장 품목 ${DEFAULT_PRODUCTS.length}종을 불러오시겠습니까?`)) return;
   await saveCatalogToDb(JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)));
-  showToast(`기본 ${DEFAULT_PRODUCTS.length}종이 등록되었습니다!`);
+  showToast(`기본 ${DEFAULT_PRODUCTS.length}종 등록 완료!`);
 }
 
 async function quickUpdateProduct(id, field, val) {
@@ -1893,15 +2028,15 @@ async function quickUpdateProduct(id, field, val) {
 
 async function deleteProduct(id) {
   const p = state.products.find(x => x.id === id);
-  if (!confirm(`'${p ? p.name : '이 품목'}'을(를) 판매 목록에서 삭제하시겠습니까?`)) return;
+  if (!confirm(`'${p ? p.name : '이 품목'}'을(를) 삭제하시겠습니까? / Delete this item?`)) return;
   await saveCatalogToDb(state.products.filter(x => x.id !== id));
-  showToast('품목이 삭제되었습니다.');
+  showToast('삭제되었습니다. / Deleted.');
 }
 
 async function unmarkAllSoldOut() {
   if (!confirm('모든 품목의 품절 표시를 해제하시겠습니까?')) return;
   await saveCatalogToDb(state.products.map(p => ({ ...p, soldOut: false })));
-  showToast('전체 품절이 해제되었습니다.');
+  showToast('전체 품절 해제됨 / All items restocked.');
 }
 
 // ==================== ADMIN DELIVERY ZONES ====================
@@ -1910,16 +2045,16 @@ function renderAdminZones() {
   document.getElementById('adminZonesList').innerHTML = zones.map((z, zIdx) => `
     <div class="border border-stone-200 rounded-xl p-3 bg-stone-50/70">
       <div class="flex items-center justify-between mb-2">
-        <span class="font-extrabold text-sm text-stone-900">📍 ${escapeHtml(z.name)}</span>
-        <button onclick="deleteDeliveryZone(${zIdx})" class="text-[11px] text-rose-500 hover:underline font-semibold">지역 삭제</button>
+        <span class="font-extrabold text-sm text-stone-900">📍 ${escapeHtml(formatZoneLabel(z.name))}</span>
+        <button onclick="deleteDeliveryZone(${zIdx})" class="text-[11px] text-rose-500 hover:underline font-semibold">삭제 · Delete</button>
       </div>
       <div class="grid grid-cols-7 gap-1">
         ${WEEKDAY_NAMES.map((wk, dNum) => {
           const active = (z.days || []).includes(dNum);
           return `<button type="button" onclick="toggleZoneDay(${zIdx}, ${dNum})"
-            class="py-1.5 rounded-lg text-xs font-bold transition ${
-              active ? 'bg-emerald-700 text-white shadow-xs' : 'bg-white border border-stone-200 text-stone-400'
-            }">${wk}</button>`;
+            class="py-1.5 rounded-lg text-[11px] font-bold transition ${
+              active ? 'bg-emerald-800 text-white shadow-xs' : 'bg-white border border-stone-200 text-stone-400'
+            }">${wk}<span class="block text-[9px] font-normal">${WEEKDAY_EN[dNum]}</span></button>`;
         }).join('')}
       </div>
     </div>
@@ -1946,7 +2081,7 @@ async function addDeliveryZone() {
   zones.push({ name, days: [2, 5] });
   inp.value = '';
   await updateSettingsField({ deliveryZones: zones });
-  showToast(`'${name}' 지역이 추가되었습니다.`);
+  showToast(`'${name}' 추가됨 / Added.`);
 }
 
 async function deleteDeliveryZone(zoneIdx) {
@@ -1955,7 +2090,7 @@ async function deleteDeliveryZone(zoneIdx) {
   if (!confirm(`'${zones[zoneIdx].name}' 지역을 삭제하시겠습니까?`)) return;
   zones.splice(zoneIdx, 1);
   await updateSettingsField({ deliveryZones: zones });
-  showToast('지역이 삭제되었습니다.');
+  showToast('삭제되었습니다. / Deleted.');
 }
 
 // ==================== SETTINGS ====================
@@ -1964,11 +2099,11 @@ async function changeAdminPin() {
   if (pin.length < 4) return showToast('4자리 이상 입력해 주세요.');
   await updateSettingsField({ adminPin: pin });
   document.getElementById('newAdminPin').value = '';
-  showToast('관리자 비밀번호가 변경되었습니다.');
+  showToast('비밀번호가 변경되었습니다. / PIN updated.');
 }
 
 async function resetOrdersForNewRound() {
-  if (!confirm('현재까지의 모든 주문 내역을 초기화하고 새 주문 회차를 시작하시겠습니까? (필요시 먼저 엑셀 다운로드를 해주세요)')) return;
+  if (!confirm('모든 주문 내역을 초기화하시겠습니까? / Clear all orders for a new round?')) return;
   if (useFirebase) {
     const snap = await db.collection('orders').get();
     const batch = db.batch();
@@ -1980,7 +2115,7 @@ async function resetOrdersForNewRound() {
     syncMyOrdersLocal();
     renderAdminAll();
   }
-  showToast('주문 목록이 초기화되었습니다.');
+  showToast('주문 목록이 초기화되었습니다. / Orders cleared.');
 }
 
 function exportBackup() {
