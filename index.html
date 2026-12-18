@@ -130,17 +130,43 @@
       </button>
     </div>
 
-    <!-- Customer Navigation Tabs -->
-    <div class="grid grid-cols-3 gap-1.5 bg-stone-200/60 p-1.5 rounded-2xl mb-4">
-      <button onclick="switchCustomerTab('shop')" id="ctab-shop" class="ctab py-2 text-xs sm:text-sm font-bold rounded-xl bg-white text-emerald-900 shadow-sm transition">
-        🛒 주문하기<span class="block text-[10px] font-semibold opacity-75">Order</span>
-      </button>
-      <button onclick="switchCustomerTab('myorders')" id="ctab-myorders" class="ctab py-2 text-xs sm:text-sm font-semibold rounded-xl text-stone-600 transition">
-        📋 내 주문<span class="block text-[10px] font-medium opacity-75">My Orders</span>
-      </button>
-      <button onclick="switchCustomerTab('profile')" id="ctab-profile" class="ctab py-2 text-xs sm:text-sm font-semibold rounded-xl text-stone-600 transition">
-        👤 내 정보<span class="block text-[10px] font-medium opacity-75">Profile</span>
-      </button>
+    <!-- Sticky Top Controls (Tabs + Search + Categories) -->
+    <div id="stickyShopControls" class="sticky top-[66px] z-20 -mx-3.5 px-3.5 pt-2 pb-2.5 mb-3 bg-[#f7f8f4]/95 backdrop-blur-md border-b border-stone-200/70 shadow-[0_4px_12px_-6px_rgba(0,0,0,0.06)]">
+      <!-- Customer Navigation Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 bg-stone-200/60 p-1.5 rounded-2xl">
+        <button onclick="switchCustomerTab('shop')" id="ctab-shop" class="ctab py-2 text-xs sm:text-sm font-bold rounded-xl bg-white text-emerald-900 shadow-sm transition">
+          🛒 주문하기<span class="block text-[10px] font-semibold opacity-75">Order</span>
+        </button>
+        <button onclick="switchCustomerTab('myorders')" id="ctab-myorders" class="ctab py-2 text-xs sm:text-sm font-semibold rounded-xl text-stone-600 transition">
+          📋 내 주문<span class="block text-[10px] font-medium opacity-75">My Orders</span>
+        </button>
+        <button onclick="switchCustomerTab('profile')" id="ctab-profile" class="ctab py-2 text-xs sm:text-sm font-semibold rounded-xl text-stone-600 transition">
+          👤 내 정보<span class="block text-[10px] font-medium opacity-75">Profile</span>
+        </button>
+      </div>
+
+      <!-- Shop-only Sticky Search & Category Bar -->
+      <div id="stickyShopFilters" class="mt-2.5 space-y-2">
+        <!-- Search -->
+        <div class="relative">
+          <input id="shopSearch" type="text" oninput="renderShop()" placeholder="품목 검색 / Search items (예: 배추, cabbage, egg, kimchi...)"
+            class="w-full bg-white border border-stone-200/90 rounded-2xl pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition" />
+          <span class="absolute left-4 top-2.5 text-stone-400">🔍</span>
+        </div>
+
+        <!-- Category Pills with Laptop Arrow Buttons + Wheel/Drag Support -->
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="scrollCategoryBar(-220)" aria-label="이전 카테고리"
+            class="shrink-0 w-8 h-8 rounded-full bg-white border border-stone-200 shadow-xs hover:bg-emerald-50 hover:border-emerald-300 text-stone-700 font-extrabold flex items-center justify-center transition active:scale-90">
+            ‹
+          </button>
+          <div id="categoryBar" class="flex-1 flex gap-2 overflow-x-auto no-scrollbar py-0.5 scroll-smooth cursor-grab active:cursor-grabbing select-none"></div>
+          <button type="button" onclick="scrollCategoryBar(220)" aria-label="다음 카테고리"
+            class="shrink-0 w-8 h-8 rounded-full bg-white border border-stone-200 shadow-xs hover:bg-emerald-50 hover:border-emerald-300 text-stone-700 font-extrabold flex items-center justify-center transition active:scale-90">
+            ›
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- TAB 1: SHOP (GRID LAYOUT) -->
@@ -149,16 +175,6 @@
         <p class="font-bold text-base">🚫 현재 주문이 마감되었습니다. · Orders Closed</p>
         <p class="text-xs mt-1 text-rose-600">다음 주문 오픈 시 공지해 드리겠습니다. · We will notify you when the next order opens.</p>
       </div>
-
-      <!-- Search -->
-      <div class="relative mb-3">
-        <input id="shopSearch" type="text" oninput="renderShop()" placeholder="품목 검색 / Search items (예: 배추, cabbage, egg, kimchi...)"
-          class="w-full bg-white border border-stone-200/90 rounded-2xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition" />
-        <span class="absolute left-4 top-3 text-stone-400">🔍</span>
-      </div>
-
-      <!-- Category Pills -->
-      <div id="categoryBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-2.5 mb-2"></div>
 
       <!-- Product Grid -->
       <div id="productList" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
@@ -444,9 +460,19 @@
         <button onclick="closeModal('checkoutModal')" class="w-8 h-8 rounded-full bg-stone-100 text-stone-500 hover:text-stone-800 font-bold flex items-center justify-center">✕</button>
       </div>
       <div id="checkoutItems" class="bg-stone-50 border border-stone-100 rounded-2xl p-3.5 mb-3 max-h-40 overflow-y-auto space-y-1.5 text-sm"></div>
-      <div class="flex justify-between items-center font-extrabold text-base px-1 mb-4">
-        <span class="text-stone-600">총 예상 금액 · Est. Total</span>
-        <span id="checkoutTotal" class="text-emerald-800 text-lg"></span>
+      <div class="bg-emerald-50/60 border border-emerald-200/70 rounded-2xl p-3.5 mb-4 space-y-1.5">
+        <div class="flex justify-between items-center text-xs font-semibold text-stone-600">
+          <span>상품 금액 · Subtotal</span>
+          <span id="checkoutSubtotal">0 ৳</span>
+        </div>
+        <div class="flex justify-between items-center text-xs font-semibold text-stone-600">
+          <span id="checkoutFeeLabel">🚚 배달비 · Delivery Fee</span>
+          <span id="checkoutFee" class="text-emerald-800 font-bold">0 ৳</span>
+        </div>
+        <div class="flex justify-between items-center font-extrabold text-base pt-2 border-t border-emerald-200/70">
+          <span class="text-stone-800">총 예상 금액 · Grand Total</span>
+          <span id="checkoutTotal" class="text-emerald-900 text-lg"></span>
+        </div>
       </div>
 
       <div id="checkoutAuthNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 mb-3 text-xs text-amber-900">
@@ -472,7 +498,7 @@
 
         <div id="checkoutZoneWrap">
           <label class="block text-xs font-bold text-stone-600 mb-1">배달 지역 · Delivery Area</label>
-          <select id="checkoutZone" onchange="renderCheckoutDateChoices()" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm bg-white"></select>
+          <select id="checkoutZone" onchange="onCheckoutZoneChange()" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm bg-white"></select>
         </div>
 
         <div id="checkoutAddressWrap">
@@ -627,14 +653,20 @@ function formatZoneLabel(name) {
   return en ? `${name} (${en})` : name;
 }
 
+const DEFAULT_DELIVERY_FEE = 300;
 const DEFAULT_DELIVERY_ZONES = [
-  { name: '굴산', days: [2, 5] },
-  { name: '버나니', days: [2, 5] },
-  { name: '바리다라', days: [2, 5] },
-  { name: '바리다라DOHS', days: [3, 6] },
-  { name: '우또라', days: [3, 6] },
-  { name: '보슌도라', days: [3, 6] }
+  { name: '굴산', days: [2, 5], fee: 300 },
+  { name: '버나니', days: [2, 5], fee: 300 },
+  { name: '바리다라', days: [2, 5], fee: 300 },
+  { name: '바리다라DOHS', days: [3, 6], fee: 300 },
+  { name: '우또라', days: [3, 6], fee: 300 },
+  { name: '보슌도라', days: [3, 6], fee: 300 }
 ];
+function getZoneFee(zoneName) {
+  const z = getZoneObj(zoneName);
+  if (!z) return DEFAULT_DELIVERY_FEE;
+  return (typeof z.fee === 'number' && !isNaN(z.fee)) ? z.fee : DEFAULT_DELIVERY_FEE;
+}
 
 const DEFAULT_PRODUCTS = [{"id": "p001", "category": "채소/쌈", "name": "배추", "en": "chinese cabbage", "price": 200, "unit": "포기 (160~300৳ 크기별 상이 / varies by size)", "isVariable": true, "stockType": "limited", "stock": 10, "soldOut": false, "orderIndex": 1}, {"id": "p002", "category": "채소/쌈", "name": "알타리 무", "en": "small(altari) radish", "price": 170, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 2}, {"id": "p003", "category": "채소/쌈", "name": "무", "en": "radish", "price": 180, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 3}, {"id": "p004", "category": "채소/쌈", "name": "초롱무", "en": "chorong moo", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 15, "soldOut": false, "orderIndex": 4}, {"id": "p005", "category": "채소/쌈", "name": "갓", "en": "green leaf mustard", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 5}, {"id": "p006", "category": "채소/쌈", "name": "돌산갓", "en": "dolsan leaf mustard", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 6}, {"id": "p007", "category": "채소/쌈", "name": "얼갈이 배추", "en": "winter cabbage", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 8, "soldOut": false, "orderIndex": 7}, {"id": "p008", "category": "채소/쌈", "name": "쪽파(양파)", "en": "Green onion leaf (local)", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 8}, {"id": "p009", "category": "채소/쌈", "name": "시금치(한국종)", "en": "spinachKorean", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 9}, {"id": "p010", "category": "채소/쌈", "name": "쑥갓", "en": "crown daisy", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 10}, {"id": "p011", "category": "채소/쌈", "name": "아욱", "en": "mallow", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 11}, {"id": "p012", "category": "채소/쌈", "name": "페퍼민트", "en": "Paper mint", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 12}, {"id": "p013", "category": "채소/쌈", "name": "(호)박잎", "en": "gourd leaf", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 13}, {"id": "p014", "category": "채소/쌈", "name": "가지", "en": "brinjal", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 14}, {"id": "p015", "category": "채소/쌈", "name": "공심채", "en": "morning glory", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 15}, {"id": "p016", "category": "채소/쌈", "name": "케일", "en": "kale", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 16}, {"id": "p017", "category": "채소/쌈", "name": "깻잎", "en": "perilla leaf", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 25, "soldOut": false, "orderIndex": 17}, {"id": "p018", "category": "채소/쌈", "name": "상추", "en": "lettuce", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 12, "soldOut": false, "orderIndex": 18}, {"id": "p019", "category": "채소/쌈", "name": "모듬 쌈 채소", "en": "set (salad)", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 12, "soldOut": false, "orderIndex": 19}, {"id": "p020", "category": "채소/쌈", "name": "참나물", "en": "chamnamul", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 20}, {"id": "p021", "category": "채소/쌈", "name": "부추", "en": "buchoo", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 21}, {"id": "p022", "category": "채소/쌈", "name": "고구마 대(잎)", "en": "sweet potato leaf", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 22}, {"id": "p023", "category": "채소/쌈", "name": "미나리", "en": "minari", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 23}, {"id": "p024", "category": "채소/쌈", "name": "청경채", "en": "bokchoy", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 24}, {"id": "p025", "category": "채소/쌈", "name": "깻잎 순", "en": "small perilla leaf", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 25}, {"id": "p026", "category": "채소/쌈", "name": "고수", "en": "coriander", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 26}, {"id": "p027", "category": "채소/쌈", "name": "비름 나물", "en": "pigweed", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 27}, {"id": "p028", "category": "채소/쌈", "name": "겨자채(gyejachae)", "en": "mustard salad", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 28}, {"id": "p029", "category": "채소/쌈", "name": "냉이", "en": "shepherd's purse", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 29}, {"id": "p030", "category": "곡물/간식", "name": "미숫가루", "en": "Mix garu (roasted mixed grain powder)", "price": 350, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 30}, {"id": "p031", "category": "곡물/간식", "name": "쌀튀밥 (달콤)", "en": "Puffed rice (sweet)", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 31}, {"id": "p032", "category": "곡물/간식", "name": "쌀튀밥 (현미)", "en": "Puffed rice (brown rice)", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 32}, {"id": "p033", "category": "곡물/간식", "name": "옥수수 튀밥", "en": "Puffed corn", "price": 100, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 33}, {"id": "p034", "category": "곡물/간식", "name": "땅콩(속껍질 있음)", "en": "Peanut with red skin", "price": 350, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 34}, {"id": "p035", "category": "곡물/간식", "name": "깐땅콩(속껍질 없음)", "en": "Peanut without  skin", "price": 350, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 35}, {"id": "p036", "category": "곡물/간식", "name": "쌀(백미특) (5kg)", "en": "rice(japonica) S(5kg) new breed", "price": 1250, "unit": "5kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 36}, {"id": "p037", "category": "곡물/간식", "name": "쌀(백미특)(1kg)", "en": "rice(japonica) 특 (1kg)", "price": 270, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 37}, {"id": "p038", "category": "곡물/간식", "name": "현미특(5kg)", "en": "brown rice (5kg)-1", "price": 1650, "unit": "5kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 38}, {"id": "p039", "category": "곡물/간식", "name": "현미 (1kg)", "en": "brown rice (1kg)", "price": 350, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 39}, {"id": "p040", "category": "곡물/간식", "name": "볶은 현미", "en": "roasted brown rice", "price": 200, "unit": "300gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 40}, {"id": "p041", "category": "계란/유제품", "name": "계란(대)", "en": "egg(big)", "price": 280, "unit": "dozen", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 41}, {"id": "p042", "category": "계란/유제품", "name": "계란(소)", "en": "egg(small)", "price": 250, "unit": "dozen", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 42}, {"id": "p043", "category": "닭/오리", "name": "삼계탕닭", "en": "spring chicken", "price": 250, "unit": "pcs", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 43}, {"id": "p044", "category": "닭/오리", "name": "전문 삼계탕닭", "en": "Spring cock", "price": 350, "unit": "pcs.", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 44}, {"id": "p045", "category": "닭/오리", "name": "수탉", "en": "Cock", "price": 600, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 45}, {"id": "p046", "category": "닭/오리", "name": "큰 닭", "en": "chicken", "price": 390, "unit": "1kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 46}, {"id": "p047", "category": "닭/오리", "name": "껍질 벗긴 토막 닭", "en": "chicken skinless cutted", "price": 400, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 47}, {"id": "p048", "category": "닭/오리", "name": "껍질 있는 토막 닭", "en": "chicken withskin cutted", "price": 400, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 48}, {"id": "p049", "category": "닭/오리", "name": "닭다리(통)", "en": "chicken leg", "price": 550, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 49}, {"id": "p050", "category": "닭/오리", "name": "닭봉", "en": "chicken drumstick", "price": 570, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 50}, {"id": "p051", "category": "닭/오리", "name": "닭 넙적다리", "en": "chicken thigh", "price": 550, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 4, "soldOut": false, "orderIndex": 51}, {"id": "p052", "category": "닭/오리", "name": "닭 순살", "en": "chicken boneless", "price": 800, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 52}, {"id": "p053", "category": "닭/오리", "name": "닭 가슴살", "en": "chicken breast", "price": 750, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 53}, {"id": "p054", "category": "닭/오리", "name": "닭날개", "en": "chicken wing", "price": 210, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 54}, {"id": "p055", "category": "닭/오리", "name": "닭 다짐육", "en": "chicken ground meat", "price": 270, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 55}, {"id": "p056", "category": "닭/오리", "name": "뼈 없는 닭발", "en": "boneless chick. Feet", "price": 350, "unit": "500gr", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 56}, {"id": "p057", "category": "닭/오리", "name": "닭 발", "en": "chicken feet", "price": 170, "unit": "500gr", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 57}, {"id": "p058", "category": "닭/오리", "name": "오리(살분리)", "en": "duck(meat-bone splitted)", "price": 800, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 58}, {"id": "p059", "category": "닭/오리", "name": "통오리", "en": "whole duck", "price": 770, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 59}, {"id": "p060", "category": "닭/오리", "name": "훈제 통오리", "en": "smoked duck(whole)", "price": 1700, "unit": "마리 (1700-2000৳ 크기별 상이 / varies by size)", "isVariable": true, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 60}, {"id": "p061", "category": "닭/오리", "name": "훈제 순살 오리", "en": "smoked duck(only meat)", "price": 1700, "unit": "마리 (1700-2000৳ 크기별 상이 / varies by size)", "isVariable": true, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 61}, {"id": "p062", "category": "식혜/가공", "name": "두부", "en": "tofu", "price": 420, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 62}, {"id": "p063", "category": "식혜/가공", "name": "쌀-생강 식혜", "en": "rice juice", "price": 170, "unit": "liter", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 63}, {"id": "p064", "category": "식혜/가공", "name": "수정과", "en": "cinnamon-ginger punch", "price": 150, "unit": "liter", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 64}, {"id": "p065", "category": "식혜/가공", "name": "생강 가루", "en": "ginger powder", "price": 250, "unit": "50gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 65}, {"id": "p066", "category": "식혜/가공", "name": "꿀생강청", "en": "Honey zinger", "price": 300, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 66}, {"id": "p067", "category": "식혜/가공", "name": "백초", "en": "vegetables extract to drink", "price": 300, "unit": "450ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 67}, {"id": "p068", "category": "식혜/가공", "name": "천연 파인애플 식초", "en": "natural pineapple extract", "price": 300, "unit": "450ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 68}, {"id": "p069", "category": "식혜/가공", "name": "사탕수수 식초", "en": "Sugarcane vinegar", "price": 300, "unit": "420ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 69}, {"id": "p070", "category": "식혜/가공", "name": "누룽지", "en": "nuroongji", "price": 150, "unit": "pack", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 70}, {"id": "p071", "category": "식혜/가공", "name": "조청", "en": "grain(rice) syrup", "price": 300, "unit": "bottle", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 71}, {"id": "p072", "category": "식혜/가공", "name": "소고기 스파게티 소스", "en": "spaghetti sauce(beef)", "price": 550, "unit": "450gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 72}, {"id": "p073", "category": "식혜/가공", "name": "토마토 퓨레", "en": "tomato pure", "price": 500, "unit": "bottle(1l)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 73}, {"id": "p074", "category": "식혜/가공", "name": "토마토 잼", "en": "tomato jam", "price": 220, "unit": "180 ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 74}, {"id": "p075", "category": "식혜/가공", "name": "망고 잼", "en": "mango jam", "price": 250, "unit": "bottle", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 75}, {"id": "p076", "category": "식혜/가공", "name": "올리브 청", "en": "olive extract", "price": 500, "unit": "450ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 76}, {"id": "p077", "category": "김치/반찬", "name": "삶은 시래기", "en": "Siregi(steamed radish leaf)", "price": 250, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 77}, {"id": "p078", "category": "김치/반찬", "name": "배추 우거지", "en": "Siregi Bechu Ugeoji", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 78}, {"id": "p079", "category": "김치/반찬", "name": "오이지", "en": "cucumber pickle", "price": 150, "unit": "400gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 79}, {"id": "p080", "category": "김치/반찬", "name": "비트 피클", "en": "Beet pickle", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 80}, {"id": "p081", "category": "김치/반찬", "name": "배추 김치", "en": "cabbage kimchi", "price": 800, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 81}, {"id": "p082", "category": "김치/반찬", "name": "백김치", "en": "cabbage kimchi(white)1kg", "price": 1200, "unit": "1kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 82}, {"id": "p083", "category": "김치/반찬", "name": "무김치", "en": "Moo kimchi new", "price": 500, "unit": "500gm", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 83}, {"id": "p084", "category": "김치/반찬", "name": "알타리 김치", "en": "altari kimchi", "price": 600, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 84}, {"id": "p085", "category": "김치/반찬", "name": "알타리 김치", "en": "altari kimchi", "price": 300, "unit": "250gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 85}, {"id": "p086", "category": "김치/반찬", "name": "열무 물김치", "en": "Yealmo kimchi", "price": 500, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 86}, {"id": "p087", "category": "김치/반찬", "name": "열무 물김치(일반)", "en": "Yealmo water kimchi", "price": 450, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 87}, {"id": "p088", "category": "식혜/가공", "name": "알로에 젤", "en": "Aloe vera gel", "price": 250, "unit": "180ml", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 88}, {"id": "p089", "category": "김치/반찬", "name": "갓김치(묵은지)", "en": "gat kimchi", "price": 700, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 89}, {"id": "p090", "category": "김치/반찬", "name": "오이김치", "en": "cucumber kimchi", "price": 450, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 90}, {"id": "p091", "category": "김치/반찬", "name": "깻잎 김치", "en": "kennip kimchi", "price": 300, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 91}, {"id": "p092", "category": "김치/반찬", "name": "삭힌 깻잎", "en": "kennip pickle", "price": 150, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 92}, {"id": "p093", "category": "소고기/곰탕", "name": "소불고기", "en": "bulgogi", "price": 900, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 93}, {"id": "p094", "category": "소고기/곰탕", "name": "소국거리", "en": "soup", "price": 850, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 94}, {"id": "p095", "category": "소고기/곰탕", "name": "소 장조림감", "en": "shank", "price": 1700, "unit": "1kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 95}, {"id": "p096", "category": "소고기/곰탕", "name": "소 다짐육", "en": "ground beef", "price": 900, "unit": "500gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 96}, {"id": "p097", "category": "소고기/곰탕", "name": "갈비", "en": "short rib", "price": 1700, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 1, "soldOut": false, "orderIndex": 97}, {"id": "p098", "category": "소고기/곰탕", "name": "안심-스테이크용 냉동", "en": "tenderloin-ice(steak)", "price": 3000, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 98}, {"id": "p099", "category": "소고기/곰탕", "name": "등심- 스테이크용 냉동", "en": "sirloin(rib eye) - iced for steak", "price": 2500, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 99}, {"id": "p100", "category": "소고기/곰탕", "name": "보섭살-스테이크용 냉동", "en": "top sirloin butt -iced for steak", "price": 2300, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 3, "soldOut": false, "orderIndex": 100}, {"id": "p101", "category": "소고기/곰탕", "name": "부채살 - 스테이크용 냉동", "en": "chuck steak - iced for steak", "price": 2300, "unit": "kg", "isVariable": false, "stockType": "limited", "stock": 2, "soldOut": false, "orderIndex": 101}, {"id": "p102", "category": "소고기/곰탕", "name": "사골 (sagol)", "en": "leg bone", "price": 700, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 102}, {"id": "p103", "category": "소고기/곰탕", "name": "사골 육수", "en": "sagol soup", "price": 450, "unit": "liter", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 103}, {"id": "p104", "category": "소고기/곰탕", "name": "소 머리 뼈 육수", "en": "cow head broth", "price": 600, "unit": "1.5liter", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 104}, {"id": "p105", "category": "소고기/곰탕", "name": "소 머리 고기", "en": "cow head meat", "price": 400, "unit": "300gram", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 105}, {"id": "p106", "category": "소고기/곰탕", "name": "꼬리뼈", "en": "tail bone", "price": 800, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 106}, {"id": "p107", "category": "소고기/곰탕", "name": "등뼈", "en": "back bone", "price": 650, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 107}, {"id": "p108", "category": "소고기/곰탕", "name": "도가니", "en": "Dogani", "price": 900, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 108}, {"id": "p109", "category": "소고기/곰탕", "name": "도가니탕 세트", "en": "Dogani + soup set", "price": 1200, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 109}, {"id": "p110", "category": "소고기/곰탕", "name": "우족", "en": "beef feet", "price": 700, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 110}, {"id": "p111", "category": "계란/유제품", "name": "우유", "en": "milk", "price": 140, "unit": "kg", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 111}, {"id": "p112", "category": "계란/유제품", "name": "우유(미살균)", "en": "milk raw", "price": 90, "unit": "1개/봉 (1pc/pack)", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 112}, {"id": "p113", "category": "계란/유제품", "name": "요구르트 (대)", "en": "yogurt", "price": 280, "unit": "320gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 113}, {"id": "p114", "category": "계란/유제품", "name": "요구르트 (소)", "en": "yogurt (small)", "price": 170, "unit": "180gr", "isVariable": false, "stockType": "unlimited", "stock": 999, "soldOut": false, "orderIndex": 114}];
 const LOCAL_STATE_KEY = 'muktagachha_farm_local_v3';
@@ -902,7 +934,10 @@ function formatDaysBilingual(days) {
 }
 function populateAllZoneSelects() {
   const zones = state.settings.deliveryZones || [];
-  const opts = zones.map(z => `<option value="${escapeHtml(z.name)}">${escapeHtml(formatZoneLabel(z.name))} · ${formatDaysBilingual(z.days)}</option>`).join('');
+  const opts = zones.map(z => {
+    const fee = (typeof z.fee === 'number' && !isNaN(z.fee)) ? z.fee : DEFAULT_DELIVERY_FEE;
+    return `<option value="${escapeHtml(z.name)}">${escapeHtml(formatZoneLabel(z.name))} · ${formatDaysBilingual(z.days)} · 배달비 ${fee}৳</option>`;
+  }).join('');
   ['regZone', 'editZone', 'checkoutZone'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -918,7 +953,9 @@ function showZoneHint(selectId, hintId) {
   const hint = document.getElementById(hintId);
   if (!sel || !hint) return;
   const z = getZoneObj(sel.value);
-  hint.textContent = z ? `📅 배달 가능 요일 / Delivery Days: ${formatDaysBilingual(z.days)}` : '';
+  if (!z) { hint.textContent = ''; return; }
+  const fee = getZoneFee(z.name);
+  hint.textContent = `📅 배달 요일 / Days: ${formatDaysBilingual(z.days)} · 🚚 배달비 / Fee: ${fee.toLocaleString()} ৳`;
 }
 function getUpcomingDatesForDays(allowedDays, count = 6, startOffsetDays = 1) {
   const results = [];
@@ -1073,6 +1110,8 @@ function renderUserBar() {
 }
 
 function switchCustomerTab(tab) {
+  const filtersEl = document.getElementById('stickyShopFilters');
+  if (filtersEl) filtersEl.classList.toggle('hidden', tab !== 'shop');
   ['shop', 'myorders', 'profile'].forEach(t => {
     document.getElementById('csec-' + t).classList.toggle('hidden', t !== tab);
     const btn = document.getElementById('ctab-' + t);
@@ -1182,14 +1221,14 @@ function renderShop() {
             </span>
             ${stockBadge}
           </div>
-          <p class="font-extrabold text-[14px] text-stone-900 leading-snug line-clamp-2">${escapeHtml(p.name)}</p>
-          ${p.en ? `<p class="text-[11px] font-medium text-emerald-800/80 leading-tight line-clamp-2 mt-0.5">${escapeHtml(p.en)}</p>` : ''}
+          <p class="font-extrabold text-[20px] sm:text-[23px] text-stone-900 leading-tight break-keep mt-0.5">${escapeHtml(p.name)}</p>
+          ${p.en ? `<p class="text-[13px] sm:text-[15px] font-semibold text-emerald-800/85 leading-snug mt-1">${escapeHtml(p.en)}</p>` : ''}
         </div>
-        <div class="mt-2.5 pt-2 border-t border-stone-100">
-          <div class="mb-2">
-            <span class="text-[15px] font-extrabold text-emerald-900">${Number(p.price || 0).toLocaleString()}</span>
-            <span class="text-xs font-bold text-emerald-800">৳</span>
-            <span class="text-[10px] font-medium text-stone-400 block truncate">/ ${escapeHtml(p.unit)}</span>
+        <div class="mt-3 pt-2.5 border-t border-stone-100">
+          <div class="mb-2.5">
+            <span class="text-[18px] sm:text-[20px] font-extrabold text-emerald-900">${Number(p.price || 0).toLocaleString()}</span>
+            <span class="text-sm font-bold text-emerald-800">৳</span>
+            <span class="text-[12px] font-medium text-stone-500 block truncate mt-0.5">/ ${escapeHtml(p.unit)}</span>
           </div>
           ${qty === 0 ? `
             <button onclick="changeQty('${p.id}', 1, this)" ${disabled ? 'disabled' : ''}
@@ -1257,19 +1296,21 @@ function updateCartBar() {
 }
 
 // ==================== CHECKOUT & DELIVERY DATE ====================
+let currentCheckoutSubtotal = 0;
+
 function openCheckoutModal() {
   const entries = Object.entries(cart);
   if (!entries.length) return;
-  let total = 0;
+  let subtotal = 0;
   document.getElementById('checkoutItems').innerHTML = entries.map(([id, qty]) => {
     const p = state.products.find(x => x.id === id);
     if (!p) return '';
     const sub = Number(p.price || 0) * qty;
-    total += sub;
+    subtotal += sub;
     const enLabel = p.en ? ` <span class="text-xs text-stone-400">(${escapeHtml(p.en)})</span>` : '';
     return `<div class="flex justify-between gap-2"><span>${escapeHtml(p.name)}${enLabel} × <strong>${qty}</strong></span><span class="font-semibold shrink-0">${sub.toLocaleString()} ৳</span></div>`;
   }).join('');
-  document.getElementById('checkoutTotal').textContent = total.toLocaleString() + ' ৳';
+  currentCheckoutSubtotal = subtotal;
 
   const user = state.currentUser;
   document.getElementById('checkoutAuthNotice').classList.toggle('hidden', !!user);
@@ -1282,8 +1323,32 @@ function openCheckoutModal() {
     document.getElementById('checkoutAddress').value = user.address || '';
     document.getElementById('checkoutMemo').value = '';
     onDeliveryTypeChange();
+  } else {
+    document.getElementById('checkoutSubtotal').textContent = subtotal.toLocaleString() + ' ৳';
+    document.getElementById('checkoutFee').textContent = `${DEFAULT_DELIVERY_FEE.toLocaleString()} ৳`;
+    document.getElementById('checkoutTotal').textContent = (subtotal + DEFAULT_DELIVERY_FEE).toLocaleString() + ' ৳';
   }
   openModal('checkoutModal');
+}
+
+function updateCheckoutSummaryTotals() {
+  const checkedRadio = document.querySelector('input[name="deliveryType"]:checked');
+  const isDelivery = checkedRadio ? (checkedRadio.value === 'delivery') : true;
+  const zoneName = document.getElementById('checkoutZone')?.value;
+  const fee = isDelivery ? getZoneFee(zoneName) : 0;
+  const grandTotal = currentCheckoutSubtotal + fee;
+
+  document.getElementById('checkoutSubtotal').textContent = currentCheckoutSubtotal.toLocaleString() + ' ৳';
+  document.getElementById('checkoutFeeLabel').textContent = isDelivery
+    ? `🚚 배달비 · Delivery Fee (${formatZoneLabel(zoneName || '')})`
+    : '🛍️ 직접수령 · Pickup (무료 · Free)';
+  document.getElementById('checkoutFee').textContent = fee > 0 ? `+ ${fee.toLocaleString()} ৳` : '0 ৳';
+  document.getElementById('checkoutTotal').textContent = grandTotal.toLocaleString() + ' ৳';
+}
+
+function onCheckoutZoneChange() {
+  renderCheckoutDateChoices();
+  updateCheckoutSummaryTotals();
 }
 
 function onDeliveryTypeChange() {
@@ -1296,6 +1361,7 @@ function onDeliveryTypeChange() {
     ? '📅 배달 받을 날짜 선택 · Select Delivery Date (Scheduled days only) *'
     : '📅 직접 수령 희망 날짜 · Select Pickup Date *';
   renderCheckoutDateChoices();
+  updateCheckoutSummaryTotals();
 }
 
 function renderCheckoutDateChoices() {
@@ -1363,7 +1429,7 @@ async function submitOrder(e) {
         const catDoc = await tx.get(catRef);
         const catalogItems = (catDoc.exists && Array.isArray(catDoc.data().items)) ? [...catDoc.data().items] : [];
         const items = [];
-        let total = 0;
+        let subtotal = 0;
         let stockChanged = false;
 
         for (const [id, qty] of entries) {
@@ -1378,8 +1444,10 @@ async function submitOrder(e) {
             stockChanged = true;
           }
           items.push({ id, name: p.name, en: p.en || '', price: Number(p.price || 0), unit: p.unit, qty });
-          total += Number(p.price || 0) * qty;
+          subtotal += Number(p.price || 0) * qty;
         }
+        const deliveryFee = deliveryType === 'delivery' ? getZoneFee(zone) : 0;
+        const total = subtotal + deliveryFee;
         if (stockChanged) tx.update(catRef, { items: catalogItems });
         tx.set(db.collection('orders').doc(orderId), {
           createdAt: new Date().toLocaleString('ko-KR'),
@@ -1387,13 +1455,13 @@ async function submitOrder(e) {
           userPhoneKey: user.phoneKey,
           userPhone: user.phone,
           userName: user.name,
-          zone, address, deliveryType, deliveryDate, memo, items, total,
+          zone, address, deliveryType, deliveryDate, memo, items, subtotal, deliveryFee, total,
           delivered: false, paid: false, cancelled: false
         });
       });
     } else {
       const items = [];
-      let total = 0;
+      let subtotal = 0;
       for (const [id, qty] of entries) {
         const p = state.products.find(x => x.id === id);
         if (!p || p.soldOut || (p.stockType === 'limited' && p.stock < qty)) {
@@ -1404,12 +1472,14 @@ async function submitOrder(e) {
         const p = state.products.find(x => x.id === id);
         if (p.stockType === 'limited') p.stock -= qty;
         items.push({ id: p.id, name: p.name, en: p.en || '', price: Number(p.price || 0), unit: p.unit, qty });
-        total += Number(p.price || 0) * qty;
+        subtotal += Number(p.price || 0) * qty;
       }
+      const deliveryFee = deliveryType === 'delivery' ? getZoneFee(zone) : 0;
+      const total = subtotal + deliveryFee;
       state.adminOrders.unshift({
         id: orderId, createdAt: new Date().toLocaleString('ko-KR'), timestamp: Date.now(),
         userPhoneKey: user.phoneKey, userPhone: user.phone, userName: user.name,
-        zone, address, deliveryType, deliveryDate, memo, items, total,
+        zone, address, deliveryType, deliveryDate, memo, items, subtotal, deliveryFee, total,
         delivered: false, paid: false, cancelled: false
       });
       saveLocalState();
@@ -1462,6 +1532,7 @@ function renderMyOrders() {
       </p>
       <div class="space-y-1 text-sm mb-3 bg-stone-50 p-3 rounded-xl">
         ${(o.items || []).map(it => `<div class="flex justify-between gap-2"><span>${escapeHtml(it.name)}${it.en ? ` <span class="text-xs text-stone-400">(${escapeHtml(it.en)})</span>` : ''} × <strong>${it.qty}</strong></span><span class="text-stone-600 shrink-0">${(it.price * it.qty).toLocaleString()} ৳</span></div>`).join('')}
+        ${o.deliveryFee > 0 ? `<div class="flex justify-between gap-2 pt-1.5 mt-1.5 border-t border-stone-200/80 text-xs font-semibold text-emerald-800"><span>🚚 배달비 · Delivery Fee</span><span>+ ${Number(o.deliveryFee).toLocaleString()} ৳</span></div>` : ''}
       </div>
       ${o.memo ? `<p class="text-xs bg-amber-50 p-2.5 rounded-xl text-amber-900 mb-2">📝 ${escapeHtml(o.memo)}</p>` : ''}
       <div class="flex items-center justify-between pt-2 border-t border-stone-100">
@@ -1754,6 +1825,7 @@ function renderAdminOrders() {
       </div>
       <div class="text-sm space-y-1 mb-3 bg-stone-50 p-2.5 rounded-xl">
         ${(o.items || []).map(it => `<div class="flex justify-between gap-2"><span>${escapeHtml(it.name)}${it.en ? ` <span class="text-xs text-stone-400">(${escapeHtml(it.en)})</span>` : ''} × <strong>${it.qty}</strong></span><span class="text-stone-500 shrink-0">${(it.price * it.qty).toLocaleString()} ৳</span></div>`).join('')}
+        ${o.deliveryFee > 0 ? `<div class="flex justify-between gap-2 pt-1.5 mt-1.5 border-t border-stone-200/80 text-xs font-semibold text-emerald-800"><span>🚚 배달비 · Delivery Fee</span><span>+ ${Number(o.deliveryFee).toLocaleString()} ৳</span></div>` : ''}
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 no-print">
         <div class="flex gap-3">
@@ -1784,13 +1856,13 @@ async function toggleOrderFlag(id, field, val) {
 function downloadCSV() {
   const active = state.adminOrders.filter(o => !o.cancelled);
   if (!active.length) return showToast('다운로드할 주문이 없습니다. / No orders to export.');
-  const headers = ['주문번호/ID', '주문시각/Time', '배달희망일/Date', '지역/Area', '주문자/Name', '전화번호/Phone', '수령방식/Type', '상세주소/Address', '주문품목/Items', '총예상금액(৳)/Total', '메모/Note', '배달완료/Delivered', '수금완료/Paid'];
+  const headers = ['주문번호/ID', '주문시각/Time', '배달희망일/Date', '지역/Area', '주문자/Name', '전화번호/Phone', '수령방식/Type', '상세주소/Address', '주문품목/Items', '배달비(৳)/Fee', '총예상금액(৳)/Total', '메모/Note', '배달완료/Delivered', '수금완료/Paid'];
   const rows = active.map(o => [
     o.id, o.createdAt, o.deliveryDate || '', formatZoneLabel(o.zone || ''), o.userName, o.userPhone,
     o.deliveryType === 'delivery' ? '배달/Delivery' : '직접수령/Pickup',
     o.address,
     (o.items || []).map(i => `${i.name}${i.en ? '('+i.en+')' : ''} x${i.qty}`).join(' / '),
-    o.total, o.memo || '', o.delivered ? 'Y' : 'N', o.paid ? 'Y' : 'N'
+    o.deliveryFee || 0, o.total, o.memo || '', o.delivered ? 'Y' : 'N', o.paid ? 'Y' : 'N'
   ].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','));
   const csv = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1880,9 +1952,9 @@ function renderInventory() {
             ${p.soldOut ? '품절·Out' : '판매·On'}
           </button>
         </div>
-        <p class="font-bold text-xs sm:text-sm leading-snug line-clamp-2 ${p.soldOut ? 'line-through text-stone-400' : 'text-stone-900'}">${escapeHtml(p.name)}</p>
-        ${p.en ? `<p class="text-[10px] text-emerald-800/75 truncate">${escapeHtml(p.en)}</p>` : ''}
-        <p class="text-[10px] text-stone-400 truncate mt-0.5">${escapeHtml(p.unit)}</p>
+        <p class="font-extrabold text-[17px] sm:text-[19px] leading-snug break-keep ${p.soldOut ? 'line-through text-stone-400' : 'text-stone-900'}">${escapeHtml(p.name)}</p>
+        ${p.en ? `<p class="text-[12px] font-medium text-emerald-800/80 truncate mt-0.5">${escapeHtml(p.en)}</p>` : ''}
+        <p class="text-[11px] text-stone-500 truncate mt-0.5">${escapeHtml(p.unit)}</p>
       </div>
 
       <div class="space-y-1.5 pt-1.5 border-t border-stone-100">
@@ -2042,11 +2114,21 @@ async function unmarkAllSoldOut() {
 // ==================== ADMIN DELIVERY ZONES ====================
 function renderAdminZones() {
   const zones = state.settings.deliveryZones || [];
-  document.getElementById('adminZonesList').innerHTML = zones.map((z, zIdx) => `
-    <div class="border border-stone-200 rounded-xl p-3 bg-stone-50/70">
-      <div class="flex items-center justify-between mb-2">
+  document.getElementById('adminZonesList').innerHTML = zones.map((z, zIdx) => {
+    const fee = (typeof z.fee === 'number' && !isNaN(z.fee)) ? z.fee : DEFAULT_DELIVERY_FEE;
+    return `
+    <div class="border border-stone-200 rounded-xl p-3 bg-stone-50/70 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="font-extrabold text-sm text-stone-900">📍 ${escapeHtml(formatZoneLabel(z.name))}</span>
-        <button onclick="deleteDeliveryZone(${zIdx})" class="text-[11px] text-rose-500 hover:underline font-semibold">삭제 · Delete</button>
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-1 text-xs font-bold text-stone-600 bg-white border border-stone-200 rounded-lg px-2 py-1">
+            <span>🚚 배달비</span>
+            <input type="number" min="0" step="10" value="${fee}" onchange="updateZoneFee(${zIdx}, Number(this.value))"
+              class="w-16 text-right font-extrabold text-emerald-900 outline-none" />
+            <span>৳</span>
+          </label>
+          <button onclick="deleteDeliveryZone(${zIdx})" class="text-[11px] text-rose-500 hover:underline font-semibold">삭제 · Del</button>
+        </div>
       </div>
       <div class="grid grid-cols-7 gap-1">
         ${WEEKDAY_NAMES.map((wk, dNum) => {
@@ -2058,7 +2140,16 @@ function renderAdminZones() {
         }).join('')}
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
+}
+
+async function updateZoneFee(zoneIdx, feeVal) {
+  const zones = JSON.parse(JSON.stringify(state.settings.deliveryZones || []));
+  if (!zones[zoneIdx]) return;
+  zones[zoneIdx].fee = Math.max(0, isNaN(feeVal) ? DEFAULT_DELIVERY_FEE : feeVal);
+  await updateSettingsField({ deliveryZones: zones });
+  showToast(`'${zones[zoneIdx].name}' 배달비가 ${zones[zoneIdx].fee}৳로 저장되었습니다.`);
 }
 
 async function toggleZoneDay(zoneIdx, dayNum) {
@@ -2078,7 +2169,7 @@ async function addDeliveryZone() {
   if (!name) return;
   const zones = JSON.parse(JSON.stringify(state.settings.deliveryZones || []));
   if (zones.some(z => z.name === name)) return showToast('이미 있는 지역입니다.');
-  zones.push({ name, days: [2, 5] });
+  zones.push({ name, days: [2, 5], fee: DEFAULT_DELIVERY_FEE });
   inp.value = '';
   await updateSettingsField({ deliveryZones: zones });
   showToast(`'${name}' 추가됨 / Added.`);
@@ -2133,7 +2224,52 @@ function escapeAttr(str) {
   return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 }
 
+// ==================== CATEGORY BAR LAPTOP SCROLL (ARROWS + WHEEL + DRAG) ====================
+function scrollCategoryBar(offset) {
+  const bar = document.getElementById('categoryBar');
+  if (bar) bar.scrollBy({ left: offset, behavior: 'smooth' });
+}
+
+function setupCategoryBarInteractions() {
+  const bar = document.getElementById('categoryBar');
+  if (!bar) return;
+
+  // Mouse wheel horizontal scroll on laptop
+  bar.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      bar.scrollLeft += e.deltaY * 1.2;
+    }
+  }, { passive: false });
+
+  // Mouse click-and-drag horizontal scroll
+  let isDown = false, startX = 0, startScrollLeft = 0, dragged = false;
+  bar.addEventListener('mousedown', (e) => {
+    isDown = true;
+    dragged = false;
+    startX = e.pageX - bar.offsetLeft;
+    startScrollLeft = bar.scrollLeft;
+    bar.style.scrollBehavior = 'auto';
+  });
+  window.addEventListener('mouseup', () => {
+    if (!isDown) return;
+    isDown = false;
+    bar.style.scrollBehavior = 'smooth';
+  });
+  bar.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    const x = e.pageX - bar.offsetLeft;
+    const walk = (x - startX) * 1.4;
+    if (Math.abs(walk) > 6) dragged = true;
+    bar.scrollLeft = startScrollLeft - walk;
+  });
+  bar.addEventListener('click', (e) => {
+    if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; }
+  }, true);
+}
+
 // Start
+setupCategoryBarInteractions();
 initApp();
 </script>
 </body>
