@@ -709,6 +709,11 @@
             <input id="pmStock" type="number" min="0" value="10" class="w-full border border-amber-300 bg-amber-50 rounded-xl px-3 py-2 text-sm font-bold" />
           </div>
         </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">1인당 최대 구매 수량 · Max per Person (0 = 제한없음)</label>
+          <input id="pmMaxPerOrder" type="number" min="0" value="0" placeholder="0 = 제한없음, 1 = 1인 1개, 2 = 1인 2개"
+            class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
         <label class="flex items-center gap-2 text-xs font-bold text-stone-700 pt-1">
           <input type="checkbox" id="pmSoldOut" class="w-4 h-4 accent-rose-600" />
           임시 품절 상태 · Mark as Sold Out
@@ -1553,6 +1558,7 @@ function renderShop() {
           </div>
           <p class="font-extrabold text-[20px] sm:text-[23px] text-stone-900 leading-tight break-keep mt-0.5">${escapeHtml(p.name)}</p>
           ${p.en ? `<p class="text-[13px] sm:text-[15px] font-semibold text-emerald-800/85 leading-snug mt-1">${escapeHtml(p.en)}</p>` : ''}
+          ${Number(p.maxPerOrder) > 0 ? `<span class="inline-block mt-1.5 text-[10px] font-extrabold text-purple-800 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full">👤 1인 최대 ${Number(p.maxPerOrder)}개 · Max ${Number(p.maxPerOrder)}/person</span>` : ''}
         </div>
         <div class="mt-3 pt-2.5 border-t border-stone-100">
           <div class="mb-2.5">
@@ -1587,6 +1593,10 @@ function changeQty(id, delta, btnEl) {
   const cur = cart[id] || 0;
   const next = cur + delta;
   if (next < 0) return;
+  const maxPer = Number(p.maxPerOrder || 0);
+  if (maxPer > 0 && next > maxPer) {
+    return showToast(`이 품목은 1인당 최대 ${maxPer}개까지만 구매 가능합니다. / Max ${maxPer} per person.`);
+  }
   if (p.stockType === 'limited' && next > p.stock) {
     return showToast(`남은 수량은 최대 ${p.stock}개입니다. / Only ${p.stock} left in stock.`);
   }
@@ -1798,6 +1808,9 @@ async function submitOrder(e) {
           const idx = catalogItems.findIndex(x => x.id === id);
           if (idx < 0) throw new Error('존재하지 않는 품목입니다. / Item not found.');
           const p = catalogItems[idx];
+          if (Number(p.maxPerOrder || 0) > 0 && qty > Number(p.maxPerOrder)) {
+            throw new Error(`'${p.name}'은(는) 1인당 최대 ${p.maxPerOrder}개까지만 구매 가능합니다. / Max ${p.maxPerOrder} per person.`);
+          }
           if (p.soldOut || (p.stockType === 'limited' && p.stock < qty)) {
             throw new Error(`'${p.name}' 재고 부족 (현재 ${p.stock}개) / Insufficient stock.`);
           }
@@ -1826,6 +1839,9 @@ async function submitOrder(e) {
       let subtotal = 0;
       for (const [id, qty] of entries) {
         const p = state.products.find(x => x.id === id);
+        if (p && Number(p.maxPerOrder || 0) > 0 && qty > Number(p.maxPerOrder)) {
+          throw new Error(`'${p.name}'은(는) 1인당 최대 ${p.maxPerOrder}개까지만 구매 가능합니다. / Max ${p.maxPerOrder} per person.`);
+        }
         if (!p || p.soldOut || (p.stockType === 'limited' && p.stock < qty)) {
           throw new Error(`'${p ? p.name : '품목'}' 재고 부족 / Insufficient stock.`);
         }
@@ -2720,6 +2736,14 @@ function renderInventory() {
           </select>
           ${p.stockType === 'limited' ? `<input type="number" value="${p.stock}" onchange="quickUpdateProduct('${p.id}', 'stock', Number(this.value))" class="w-12 border border-amber-300 bg-amber-50 rounded-lg px-1 py-1 text-[11px] text-center font-bold" />` : ''}
         </div>
+        <div class="flex items-center justify-between gap-1 bg-purple-50/70 border border-purple-200/70 rounded-lg px-2 py-1">
+          <span class="text-[10px] font-bold text-purple-900 shrink-0">👤 1인제한</span>
+          <div class="flex items-center gap-0.5">
+            <input type="number" min="0" value="${Number(p.maxPerOrder || 0)}" onchange="quickUpdateProduct('${p.id}', 'maxPerOrder', Math.max(0, Number(this.value) || 0))"
+              class="w-11 bg-white border border-purple-200 rounded px-1 py-0.5 text-[11px] text-center font-extrabold text-purple-900" title="0 = 제한없음" />
+            <span class="text-[10px] text-purple-700 font-semibold">개</span>
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-1 pt-0.5">
           <button onclick="openProductModal('${p.id}')" class="text-[11px] font-bold py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700">수정·Edit</button>
           <button onclick="deleteProduct('${p.id}')" class="text-[11px] font-bold py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600">삭제·Del</button>
@@ -2748,6 +2772,7 @@ function openProductModal(productId) {
     document.getElementById('pmUnit').value = p.unit || '';
     document.getElementById('pmStockType').value = p.stockType || 'unlimited';
     document.getElementById('pmStock').value = p.stockType === 'limited' ? p.stock : 10;
+    document.getElementById('pmMaxPerOrder').value = Number(p.maxPerOrder || 0);
     document.getElementById('pmSoldOut').checked = !!p.soldOut;
   } else {
     document.getElementById('productModalTitle').textContent = '➕ 새 판매 물품 등록 · Add Product';
@@ -2759,6 +2784,7 @@ function openProductModal(productId) {
     document.getElementById('pmUnit').value = '1개/봉 (1pc/pack)';
     document.getElementById('pmStockType').value = 'unlimited';
     document.getElementById('pmStock').value = 10;
+    document.getElementById('pmMaxPerOrder').value = 0;
     document.getElementById('pmSoldOut').checked = false;
   }
   togglePmStockInput();
@@ -2777,6 +2803,7 @@ async function handleSaveProduct(e) {
     unit: document.getElementById('pmUnit').value.trim(),
     stockType,
     stock: stockType === 'limited' ? (Number(document.getElementById('pmStock').value) || 0) : 999,
+    maxPerOrder: Math.max(0, Number(document.getElementById('pmMaxPerOrder').value) || 0),
     soldOut: document.getElementById('pmSoldOut').checked
   };
 
