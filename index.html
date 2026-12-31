@@ -237,6 +237,17 @@
         <p id="zoneClosedSub" class="text-xs mt-1 text-[#6E685F]"></p>
       </div>
 
+      <!-- Active Order Edit Mode Banner -->
+      <div id="editOrderBanner" class="hidden bg-[#F4EFE4] border-l-[3px] border-[#E8762D] border-y border-r border-[#E8E2D5] rounded-r-md p-3.5 mb-4 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="text-xs text-[#1F2421]">
+          <p id="editOrderBannerTitle" class="font-bold text-[#14532D]"></p>
+          <p class="text-[11px] text-[#6E685F] mt-0.5">품목을 추가하거나 수량을 변경한 뒤 하단의 「수정 완료」를 눌러주세요. / Adjust items and tap Save Changes below.</p>
+        </div>
+        <button type="button" onclick="cancelEditOrderMode()" class="text-xs font-semibold text-[#B91C1C] bg-white border border-[#E8E2D5] hover:border-[#B91C1C] px-3 py-1.5 rounded-lg shrink-0 transition">
+          수정 취소 · Cancel Edit
+        </button>
+      </div>
+
       <!-- Editorial Farm Section Header -->
       <div class="flex items-baseline justify-between mb-4">
         <div>
@@ -355,7 +366,7 @@
       </div>
       <div class="flex gap-2">
         <button onclick="clearCart()" class="px-3.5 py-2.5 rounded-lg border border-[#E8E2D5] hover:bg-[#F4EFE4] text-[#6E685F] text-xs font-semibold transition min-h-[44px]">비우기<span class="hidden sm:inline"> · Clear</span></button>
-        <button onclick="openCheckoutModal()" class="px-5 py-2.5 rounded-lg bg-[#14532D] hover:bg-[#0F3F22] text-white text-sm font-semibold transition min-h-[44px]">
+        <button id="floatingCartCheckoutBtn" onclick="openCheckoutModal()" class="px-5 py-2.5 rounded-lg bg-[#14532D] hover:bg-[#0F3F22] text-white text-sm font-semibold transition min-h-[44px]">
           주문하기 · Checkout
         </button>
       </div>
@@ -578,7 +589,7 @@
   <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="animate-modal bg-white w-full max-w-lg rounded-t-2xl sm:rounded-xl max-h-[92vh] overflow-y-auto p-5 border border-[#E8E2D5]">
       <div class="flex items-center justify-between mb-3 pb-3 border-b border-[#E8E2D5]">
-        <h3 class="text-base font-bold tracking-tight text-[#1F2421]">주문서 확인 · Order Summary</h3>
+        <h3 id="checkoutModalTitle" class="text-base font-bold tracking-tight text-[#1F2421]">주문서 확인 · Order Summary</h3>
         <button onclick="closeModal('checkoutModal')" class="w-8 h-8 rounded-lg hover:bg-[#F4EFE4] text-[#6E685F] font-bold flex items-center justify-center">✕</button>
       </div>
       <div id="checkoutItems" class="bg-[#FAF6EE] border border-[#E8E2D5] rounded-lg p-3.5 mb-3 max-h-40 overflow-y-auto space-y-1.5 text-sm"></div>
@@ -1035,7 +1046,80 @@ let state = {
 
 let localUsers = {};
 let cart = {};
+let editingOrderId = null;
+let editingOrderOriginal = null;
 let selectedCategory = '전체';
+
+function getOriginalOrderQty(productId) {
+  if (!editingOrderId || !editingOrderOriginal || !Array.isArray(editingOrderOriginal.items)) return 0;
+  const found = editingOrderOriginal.items.find(it => it.id === productId);
+  return found ? Number(found.qty || 0) : 0;
+}
+
+function getEffectiveStock(p) {
+  if (!p) return 0;
+  if (p.stockType !== 'limited') return 999999;
+  return Number(p.stock || 0) + getOriginalOrderQty(p.id);
+}
+
+function canCustomerModifyOrder(o) {
+  if (!o || o.cancelled || o.delivered || o.paid) return false;
+  if (!state.settings.isOpen) return false;
+  if (o.deliveryType === 'delivery') {
+    const z = getZoneObj(o.zone);
+    if (z && !isZoneOrderOpen(z)) return false;
+  }
+  return true;
+}
+
+function startEditOrder(orderId) {
+  const o = (state.myOrders || []).find(x => x.id === orderId);
+  if (!o) return showToast('주문을 찾을 수 없습니다. / Order not found.');
+  if (!canCustomerModifyOrder(o)) {
+    return showToast('이미 배달/수금 완료되었거나 주문 마감되어 수정할 수 없습니다. / This order can no longer be edited.');
+  }
+  editingOrderId = o.id;
+  editingOrderOriginal = JSON.parse(JSON.stringify(o));
+  cart = {};
+  (o.items || []).forEach(it => {
+    if (it.id && Number(it.qty) > 0) cart[it.id] = Number(it.qty);
+  });
+  selectedCategory = '전체';
+  renderCategories();
+  updateEditOrderBanner();
+  switchCustomerTab('shop');
+  renderShop();
+  updateCartBar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast('주문 수정 모드입니다. 품목을 변경 후 하단의 수정 완료를 눌러주세요.');
+}
+
+function cancelEditOrderMode(silent = false) {
+  editingOrderId = null;
+  editingOrderOriginal = null;
+  cart = {};
+  updateEditOrderBanner();
+  renderShop();
+  updateCartBar();
+  if (!silent) showToast('주문 수정이 취소되었습니다. / Edit cancelled.');
+}
+
+function updateEditOrderBanner() {
+  const banner = document.getElementById('editOrderBanner');
+  const title = document.getElementById('editOrderBannerTitle');
+  const cartBtn = document.getElementById('floatingCartCheckoutBtn');
+  if (banner && title) {
+    if (editingOrderId) {
+      title.textContent = `주문 수정 중 (${editingOrderId}) · Editing Order`;
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+  if (cartBtn) {
+    cartBtn.textContent = editingOrderId ? '수정 완료 · Save Changes' : '주문하기 · Checkout';
+  }
+}
 let orderFilter = 'all';
 let invQuickFilter = 'all';
 let isAdminActive = false;
@@ -1465,6 +1549,7 @@ async function handleUpdateProfile(e) {
 }
 
 function handleLogout() {
+  cancelEditOrderMode(true);
   state.currentUser = null;
   clearAutoLoginCreds();
   if (useFirebase) subscribeMyOrdersFirebase(); else syncMyOrdersLocal();
@@ -1623,14 +1708,15 @@ function renderShop() {
 
   list.innerHTML = filtered.map(p => {
     const qty = cart[p.id] || 0;
-    const isOut = p.soldOut || (p.stockType === 'limited' && p.stock <= 0);
+    const effStock = getEffectiveStock(p);
+    const isOut = p.soldOut || (p.stockType === 'limited' && effStock <= 0);
     const disabled = isOut || !state.settings.isOpen;
     const photoUrl = getProductPhotoUrl(p);
 
     const stockTag = isOut
       ? `<span class="text-[10px] font-bold text-white bg-[#6E685F] px-2 py-0.5 rounded-[4px]">품절 · Sold Out</span>`
       : (p.stockType === 'limited'
-        ? `<span class="text-[10px] font-bold text-white bg-[#E8762D] px-2 py-0.5 rounded-[4px]">한정 ${p.stock} left</span>`
+        ? `<span class="text-[10px] font-bold text-white bg-[#E8762D] px-2 py-0.5 rounded-[4px]">한정 ${effStock} left</span>`
         : '');
 
     return `
@@ -1696,8 +1782,9 @@ function changeQty(id, delta, btnEl) {
   if (maxPer > 0 && next > maxPer) {
     return showToast(`이 품목은 1인당 최대 ${maxPer}개까지만 구매 가능합니다. / Max ${maxPer} per person.`);
   }
-  if (p.stockType === 'limited' && next > p.stock) {
-    return showToast(`남은 수량은 최대 ${p.stock}개입니다. / Only ${p.stock} left in stock.`);
+  const effStock = getEffectiveStock(p);
+  if (p.stockType === 'limited' && next > effStock) {
+    return showToast(`남은 수량은 최대 ${effStock}개입니다. / Only ${effStock} left in stock.`);
   }
 
   if (next === 0) delete cart[id];
@@ -1749,16 +1836,38 @@ function openCheckoutModal() {
   }).join('');
   currentCheckoutSubtotal = subtotal;
 
+  const titleEl = document.getElementById('checkoutModalTitle');
+  if (titleEl) {
+    titleEl.textContent = editingOrderId
+      ? `주문 수정 확인 (${editingOrderId}) · Edit Order`
+      : '주문서 확인 · Order Summary';
+  }
+
   const user = state.currentUser;
   document.getElementById('checkoutAuthNotice').classList.toggle('hidden', !!user);
   document.getElementById('checkoutForm').classList.toggle('hidden', !user);
   if (user) {
     populateAllZoneSelects();
-    if (user.zone && state.settings.deliveryZones.some(z => z.name === user.zone)) {
-      document.getElementById('checkoutZone').value = user.zone;
+    if (editingOrderId && editingOrderOriginal) {
+      const origType = editingOrderOriginal.deliveryType === 'pickup' ? 'pickup' : 'delivery';
+      const radio = document.querySelector(`input[name="deliveryType"][value="${origType}"]`);
+      if (radio) radio.checked = true;
+      if (origType === 'delivery' && editingOrderOriginal.zone && state.settings.deliveryZones.some(z => z.name === editingOrderOriginal.zone)) {
+        document.getElementById('checkoutZone').value = editingOrderOriginal.zone;
+      } else if (user.zone && state.settings.deliveryZones.some(z => z.name === user.zone)) {
+        document.getElementById('checkoutZone').value = user.zone;
+      }
+      document.getElementById('checkoutAddress').value = (origType === 'delivery' ? editingOrderOriginal.address : user.address) || '';
+      document.getElementById('checkoutMemo').value = editingOrderOriginal.memo || '';
+    } else {
+      const radio = document.querySelector('input[name="deliveryType"][value="delivery"]');
+      if (radio) radio.checked = true;
+      if (user.zone && state.settings.deliveryZones.some(z => z.name === user.zone)) {
+        document.getElementById('checkoutZone').value = user.zone;
+      }
+      document.getElementById('checkoutAddress').value = user.address || '';
+      document.getElementById('checkoutMemo').value = '';
     }
-    document.getElementById('checkoutAddress').value = user.address || '';
-    document.getElementById('checkoutMemo').value = '';
     onDeliveryTypeChange();
   } else {
     document.getElementById('checkoutSubtotal').textContent = subtotal.toLocaleString() + ' ৳';
@@ -1796,14 +1905,14 @@ function updateCheckoutSummaryTotals() {
     if (submitBtn) {
       submitBtn.disabled = !open;
       submitBtn.classList.toggle('opacity-40', !open);
-      submitBtn.textContent = open ? '주문 완료하기 · Place Order' : '현재 주문 마감 시간입니다 · Closed';
+      submitBtn.textContent = open ? (editingOrderId ? '주문 수정 완료 · Update Order' : '주문 완료하기 · Place Order') : '현재 주문 마감 시간입니다 · Closed';
     }
   } else {
     if (msgEl) msgEl.textContent = '';
     if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.classList.remove('opacity-40');
-      submitBtn.textContent = '주문 완료하기 · Place Order';
+      submitBtn.textContent = editingOrderId ? '주문 수정 완료 · Update Order' : '주문 완료하기 · Place Order';
     }
   }
 }
@@ -1846,11 +1955,16 @@ function renderCheckoutDateChoices() {
     return;
   }
 
-  hiddenInput.value = dates[0].full;
+  let defaultIdx = 0;
+  if (editingOrderId && editingOrderOriginal && editingOrderOriginal.deliveryDate) {
+    const foundIdx = dates.findIndex(d => d.full === editingOrderOriginal.deliveryDate);
+    if (foundIdx >= 0) defaultIdx = foundIdx;
+  }
+  hiddenInput.value = dates[defaultIdx].full;
   container.innerHTML = dates.map((d, idx) => `
     <button type="button" onclick="selectDeliveryDate('${d.full}', this)"
       class="date-choice-btn py-2.5 px-2 rounded-lg border text-xs font-semibold transition ${
-        idx === 0 ? 'border-[#14532D] bg-[#14532D] text-white' : 'border-[#E8E2D5] bg-white text-[#1F2421] hover:border-[#14532D]'
+        idx === defaultIdx ? 'border-[#14532D] bg-[#14532D] text-white' : 'border-[#E8E2D5] bg-white text-[#1F2421] hover:border-[#14532D]'
       }">
       ${d.label}
     </button>
@@ -1880,27 +1994,48 @@ async function submitOrder(e) {
     }
   }
 
+  const isEdit = !!editingOrderId;
   const btn = document.getElementById('submitOrderBtn');
   btn.disabled = true;
-  btn.textContent = '주문 접수 중... · Submitting...';
+  btn.textContent = isEdit ? '주문 수정 중... · Updating...' : '주문 접수 중... · Submitting...';
 
   try {
     const entries = Object.entries(cart);
+    if (!entries.length) throw new Error('주문할 품목을 담아주세요. / Please add items.');
     const deliveryType = document.querySelector('input[name="deliveryType"]:checked').value;
     const zone = deliveryType === 'delivery' ? document.getElementById('checkoutZone').value : '직접수령';
     const address = deliveryType === 'delivery' ? document.getElementById('checkoutAddress').value.trim() : '직접 수령 / Pickup';
     const memo = document.getElementById('checkoutMemo').value.trim();
-    const orderId = 'ORD-' + Date.now().toString().slice(-6);
+    const orderId = isEdit ? editingOrderId : ('ORD-' + Date.now().toString().slice(-6));
 
     if (useFirebase) {
       await db.runTransaction(async (tx) => {
         const catRef = db.collection('meta').doc('catalog');
+        const oRef = db.collection('orders').doc(orderId);
         const catDoc = await tx.get(catRef);
+        const existingOrderDoc = isEdit ? await tx.get(oRef) : null;
         const catalogItems = (catDoc.exists && Array.isArray(catDoc.data().items)) ? [...catDoc.data().items] : [];
-        const items = [];
-        let subtotal = 0;
         let stockChanged = false;
 
+        if (isEdit) {
+          if (!existingOrderDoc || !existingOrderDoc.exists) throw new Error('수정할 주문을 찾을 수 없습니다. / Order not found.');
+          const oldOrder = existingOrderDoc.data();
+          if (oldOrder.userPhoneKey !== user.phoneKey) throw new Error('본인 주문만 수정할 수 있습니다.');
+          if (oldOrder.cancelled || oldOrder.delivered || oldOrder.paid) {
+            throw new Error('이미 취소되었거나 배달/수금 완료된 주문은 수정할 수 없습니다.');
+          }
+          // Restore original limited-stock quantities before validating new quantities
+          (oldOrder.items || []).forEach(oldIt => {
+            const idx = catalogItems.findIndex(x => x.id === oldIt.id);
+            if (idx >= 0 && catalogItems[idx].stockType === 'limited') {
+              catalogItems[idx] = { ...catalogItems[idx], stock: Number(catalogItems[idx].stock || 0) + Number(oldIt.qty || 0) };
+              stockChanged = true;
+            }
+          });
+        }
+
+        const items = [];
+        let subtotal = 0;
         for (const [id, qty] of entries) {
           const idx = catalogItems.findIndex(x => x.id === id);
           if (idx < 0) throw new Error('존재하지 않는 품목입니다. / Item not found.');
@@ -1921,21 +2056,45 @@ async function submitOrder(e) {
         const deliveryFee = deliveryType === 'delivery' ? getZoneFee(zone) : 0;
         const total = subtotal + deliveryFee;
         if (stockChanged) tx.update(catRef, { items: catalogItems });
-        tx.set(db.collection('orders').doc(orderId), {
-          createdAt: new Date().toLocaleString('ko-KR'),
-          timestamp: Date.now(),
-          userPhoneKey: user.phoneKey,
-          userPhone: user.phone,
-          userName: user.name,
-          zone, address, deliveryType, deliveryDate, memo, items, subtotal, deliveryFee, total,
-          delivered: false, paid: false, cancelled: false
-        });
+
+        if (isEdit) {
+          tx.update(oRef, {
+            zone, address, deliveryType, deliveryDate, memo, items, subtotal, deliveryFee, total,
+            isEdited: true,
+            updatedAt: new Date().toLocaleString('ko-KR')
+          });
+        } else {
+          tx.set(oRef, {
+            createdAt: new Date().toLocaleString('ko-KR'),
+            timestamp: Date.now(),
+            userPhoneKey: user.phoneKey,
+            userPhone: user.phone,
+            userName: user.name,
+            zone, address, deliveryType, deliveryDate, memo, items, subtotal, deliveryFee, total,
+            delivered: false, paid: false, cancelled: false
+          });
+        }
       });
     } else {
+      const clonedProducts = JSON.parse(JSON.stringify(state.products));
+      let oldOrderIdx = -1;
+      if (isEdit) {
+        oldOrderIdx = state.adminOrders.findIndex(x => x.id === orderId);
+        if (oldOrderIdx < 0) throw new Error('수정할 주문을 찾을 수 없습니다. / Order not found.');
+        const oldOrder = state.adminOrders[oldOrderIdx];
+        if (oldOrder.cancelled || oldOrder.delivered || oldOrder.paid) {
+          throw new Error('이미 취소되었거나 배달/수금 완료된 주문은 수정할 수 없습니다.');
+        }
+        (oldOrder.items || []).forEach(oldIt => {
+          const p = clonedProducts.find(x => x.id === oldIt.id);
+          if (p && p.stockType === 'limited') p.stock += Number(oldIt.qty || 0);
+        });
+      }
+
       const items = [];
       let subtotal = 0;
       for (const [id, qty] of entries) {
-        const p = state.products.find(x => x.id === id);
+        const p = clonedProducts.find(x => x.id === id);
         if (p && Number(p.maxPerOrder || 0) > 0 && qty > Number(p.maxPerOrder)) {
           throw new Error(`'${p.name}'은(는) 1인당 최대 ${p.maxPerOrder}개까지만 구매 가능합니다. / Max ${p.maxPerOrder} per person.`);
         }
@@ -1944,34 +2103,48 @@ async function submitOrder(e) {
         }
       }
       for (const [id, qty] of entries) {
-        const p = state.products.find(x => x.id === id);
+        const p = clonedProducts.find(x => x.id === id);
         if (p.stockType === 'limited') p.stock -= qty;
         items.push({ id: p.id, name: p.name, en: p.en || '', price: Number(p.price || 0), unit: p.unit, qty });
         subtotal += Number(p.price || 0) * qty;
       }
       const deliveryFee = deliveryType === 'delivery' ? getZoneFee(zone) : 0;
       const total = subtotal + deliveryFee;
-      state.adminOrders.unshift({
-        id: orderId, createdAt: new Date().toLocaleString('ko-KR'), timestamp: Date.now(),
-        userPhoneKey: user.phoneKey, userPhone: user.phone, userName: user.name,
-        zone, address, deliveryType, deliveryDate, memo, items, subtotal, deliveryFee, total,
-        delivered: false, paid: false, cancelled: false
-      });
+
+      state.products = clonedProducts;
+      if (isEdit) {
+        state.adminOrders[oldOrderIdx] = {
+          ...state.adminOrders[oldOrderIdx],
+          zone, address, deliveryType, deliveryDate, memo, items, subtotal, deliveryFee, total,
+          isEdited: true,
+          updatedAt: new Date().toLocaleString('ko-KR')
+        };
+      } else {
+        state.adminOrders.unshift({
+          id: orderId, createdAt: new Date().toLocaleString('ko-KR'), timestamp: Date.now(),
+          userPhoneKey: user.phoneKey, userPhone: user.phone, userName: user.name,
+          zone, address, deliveryType, deliveryDate, memo, items, subtotal, deliveryFee, total,
+          delivered: false, paid: false, cancelled: false
+        });
+      }
       saveLocalState();
       syncMyOrdersLocal();
     }
 
+    editingOrderId = null;
+    editingOrderOriginal = null;
     cart = {};
+    updateEditOrderBanner();
     closeModal('checkoutModal');
     renderShop();
     updateCartBar();
-    showToast('주문이 정상적으로 접수되었습니다. / Order placed successfully.');
+    showToast(isEdit ? '주문이 수정되었습니다. / Order updated.' : '주문이 정상적으로 접수되었습니다. / Order placed successfully.');
     switchCustomerTab('myorders');
   } catch (err) {
     showToast(err.message || '오류가 발생했습니다. / Error occurred.');
   } finally {
     btn.disabled = false;
-    btn.textContent = '주문 완료하기 · Place Order';
+    btn.textContent = editingOrderId ? '주문 수정 완료 · Update Order' : '주문 완료하기 · Place Order';
   }
 }
 
@@ -2012,6 +2185,7 @@ function renderMyOrders() {
       ? `<span class="text-xs font-bold text-[#B91C1C]">취소됨 · Cancelled</span>`
       : `
         <span class="text-xs font-bold text-[#14532D]">접수 완료 · Confirmed</span>
+        ${o.isEdited ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#FAF6EE] border border-[#E8762D] text-[#E8762D]">수정됨 · Edited</span>` : ''}
         ${o.delivered ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#F4EFE4] border border-[#E8E2D5] text-[#14532D]">배달완료</span>` : ''}
         ${o.paid ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#14532D] text-white">수금완료</span>` : ''}
       `;
@@ -2037,9 +2211,14 @@ function renderMyOrders() {
         ${o.deliveryFee > 0 ? `<div class="flex justify-between gap-2 pt-1.5 mt-1.5 border-t border-[#E8E2D5] text-xs font-semibold text-[#14532D]"><span>배달비 · Delivery Fee</span><span>+ ${Number(o.deliveryFee).toLocaleString()} ৳</span></div>` : ''}
       </div>
       ${o.memo ? `<p class="text-xs bg-[#F4EFE4] border-l-2 border-[#E8762D] p-2.5 text-[#1F2421] mb-2">메모: ${escapeHtml(o.memo)}</p>` : ''}
-      <div class="flex items-center justify-between pt-2 border-t border-[#E8E2D5]">
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#E8E2D5]">
         <span class="font-extrabold text-[#E8762D]">합계 · Total: ${Number(o.total || 0).toLocaleString()} ৳</span>
-        ${!o.cancelled && !o.delivered && state.settings.isOpen ? `<button onclick="cancelOrder('${o.id}', false)" class="text-xs text-[#B91C1C] border border-[#E8E2D5] hover:border-[#B91C1C] px-3 py-1.5 rounded-lg font-semibold">취소 · Cancel</button>` : ''}
+        ${canCustomerModifyOrder(o) ? `
+          <div class="flex items-center gap-2">
+            <button onclick="startEditOrder('${o.id}')" class="text-xs text-[#14532D] border border-[#14532D] hover:bg-[#14532D] hover:text-white px-3.5 py-2 rounded-lg font-semibold transition">주문 수정 · Edit</button>
+            <button onclick="cancelOrder('${o.id}', false)" class="text-xs text-[#B91C1C] border border-[#E8E2D5] hover:border-[#B91C1C] px-3.5 py-2 rounded-lg font-semibold transition">주문 취소 · Cancel</button>
+          </div>
+        ` : (!o.cancelled && !o.delivered && !o.paid ? `<span class="text-[11px] text-[#8C857A]">주문 마감 (수정·취소 불가)</span>` : '')}
       </div>
     </div>
   `;
@@ -2051,7 +2230,13 @@ async function cancelOrder(orderId, isAdmin) {
   const list = isAdmin ? state.adminOrders : state.myOrders;
   const o = list.find(x => x.id === orderId);
   if (!o || o.cancelled) return;
-  if (!isAdmin && (!state.currentUser || o.userPhoneKey !== state.currentUser.phoneKey)) return;
+  if (!isAdmin) {
+    if (!state.currentUser || o.userPhoneKey !== state.currentUser.phoneKey) return;
+    if (!canCustomerModifyOrder(o)) {
+      return showToast('이미 배달/수금 완료되었거나 주문 마감되어 취소할 수 없습니다.');
+    }
+  }
+  if (editingOrderId === orderId) cancelEditOrderMode(true);
 
   if (useFirebase) {
     await db.runTransaction(async (tx) => {
@@ -2356,6 +2541,7 @@ function renderAdminOrders() {
             <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F4EFE4] text-[#1F2421]">
               ${o.deliveryType === 'delivery' ? escapeHtml(formatZoneLabel(o.zone || '배달')) : '직접수령 · Pickup'}
             </span>
+            ${o.isEdited ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#FAF6EE] border border-[#E8762D] text-[#E8762D]">수정됨</span>` : ''}
           </div>
           <p class="text-xs text-[#6E685F] mt-1">${escapeHtml(o.address)}</p>
           ${o.memo ? `<p class="text-xs text-[#1F2421] bg-[#F4EFE4] border-l-2 border-[#E8762D] inline-block px-2 py-0.5 mt-1">메모: ${escapeHtml(o.memo)}</p>` : ''}
